@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import minimize
+from scipy.optimize import brentq, minimize
 from scipy.stats import chi2
 
 import decaimientos as dec
@@ -28,7 +28,8 @@ SALIDA = Path(__file__).resolve().parent.parent / "salida_decaimientos"
 FILTROS = ["traza limpia", "entrada en u1", "hay pulso tardio", "amplitud tardio", "dt en rango",
            "ancho tardio", "sin pulsos extra", "sin pulsos previos"]
 A, B = 60.0, 1400.0            # ventana de dt [ns]
-N_BINS = 20                    # bins del histograma para el chi2
+A_TARDIO_MIN = 60.0           # amplitud minima del segundo pulso [mV]
+N_BINS = 16                    # intervalos de 84 ns (histogramas y chi2); el ajuste no los usa
 # limites del ajuste de dos exponenciales: tau rapida, tau lenta [ns] y fraccion rapida
 LIMITES = [(20.0, 800.0), (800.0, 20000.0), (0.0, 0.95)]
 NOMBRES = ("tau_rapida", "tau_lenta", "fraccion")
@@ -72,16 +73,27 @@ def ajustar_dos(x, fijos=None, inicios=INICIOS):
     return mejor
 
 
+EXTREMOS = [(1.0, 800.0), (800.0, 1e6), (0.0, 0.95)]   # hasta donde se explora el perfil de cada parametro
+
+
 def intervalo(x, k, mejor):
-    """Intervalo de 68 % del parametro k: donde el perfil de -lnL sube menos de 1/2."""
-    lo, hi = LIMITES[k]
-    if k == 2:                                   # fraccion: rejilla fina donde suele estar
-        rejilla = np.concatenate([np.linspace(lo, 0.1, 41), np.linspace(0.1, hi, 35)[1:]])
-    else:
-        rejilla = np.geomspace(lo, hi, 41)
+    """Intervalo de 68 % del parametro k: donde el perfil de -lnL sube menos de 1/2.
+
+    Los bordes se buscan resolviendo el cruce, no con una rejilla (una rejilla gruesa los
+    redondea al punto mas cercano). Si el perfil no llega a subir 1/2 antes del extremo
+    explorado, ese lado queda sin cota (-inf o inf); para la fraccion, el lado de abajo es 0.
+    """
     inicios = INICIOS_POCOS + [tuple(mejor.x)]
-    dentro = [v for v in rejilla if ajustar_dos(x, {k: v}, inicios).fun - mejor.fun <= 0.5] + [mejor.x[k]]
-    return min(dentro), max(dentro)
+
+    def sube(v):
+        return ajustar_dos(x, {k: float(v)}, inicios).fun - mejor.fun - 0.5
+
+    a, b = EXTREMOS[k]
+    v0 = float(mejor.x[k])
+    tol = 1e-4 if k == 2 else 0.5
+    lo = brentq(sube, a, v0, xtol=tol) if v0 > a and sube(a) > 0 else (0.0 if k == 2 else -np.inf)
+    hi = brentq(sube, v0, b, xtol=tol) if v0 < b and sube(b) > 0 else np.inf
+    return lo, hi
 
 
 def chi2_binado(x, p):
@@ -120,7 +132,7 @@ def cargar_grupos():
     """{nombre: tiempos entre pulsos [ns] de los decaimientos de ese grupo, dentro de la ventana}."""
     ev = dec.cargar_indice()
     tab = dec.tabla_eventos(ev)
-    sel = dec.combinar(dec.armar_filtros(tab, dt_rango=(A, B)), FILTROS)
+    sel = dec.combinar(dec.armar_filtros(tab, dt_rango=(A, B), a_tardio_min=A_TARDIO_MIN), FILTROS)
     dt, entrada = tab["dt"].to_numpy(), tab["patron_ent"].to_numpy()
     grupos = {}
     for nombre, (patron, _) in GRUPOS.items():
@@ -149,8 +161,8 @@ def analizar(x, n_sim=200):
 def texto_intervalo(valor, lo, hi, k):
     """El valor y su intervalo, avisando cuando llega al limite permitido (el dato no lo acota)."""
     num = (lambda v: f"{100 * v:.1f} %") if k == 2 else (lambda v: f"{v:.0f} ns")
-    izq = "sin cota" if np.isclose(lo, LIMITES[k][0]) else num(lo)
-    der = "sin cota" if np.isclose(hi, LIMITES[k][1]) else num(hi)
+    izq = "sin cota" if not np.isfinite(lo) else num(lo)
+    der = "sin cota" if not np.isfinite(hi) else num(hi)
     return f"{num(valor)} (68 %: {izq} a {der})"
 
 
@@ -188,7 +200,7 @@ def figura(x, r):
                 elinewidth=1.6, capthick=1.6, mew=1.6, color="#2A9D8F", mfc="#2A9D8F", mec="#2A9D8F", zorder=3,
                 label="Decaimientos")
     ax.set_xlabel(r"Tiempo entre pulsos $\Delta t$ [$\mu$s]")
-    ax.set_ylabel(f"Eventos / {ancho:.0f} ns")
+    ax.set_ylabel("Número de eventos")          # por intervalo; el ancho va en el pie de figura
     ax.set_ylim(0, None)
     ax.legend(loc="upper right", facecolor="white", framealpha=0.9)
     fig.tight_layout()

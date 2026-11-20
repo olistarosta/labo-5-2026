@@ -801,7 +801,7 @@ def graficar_ajuste(dt, res, bins=26, ax=None):
                 elinewidth=1.6, capthick=1.6, mew=1.6, color=COLOR_DATOS, mfc=COLOR_DATOS,
                 mec=COLOR_DATOS, zorder=3, label="Decaimientos")
     ax.set_xlabel(r"Tiempo entre pulsos $\Delta t$ [$\mu$s]")
-    ax.set_ylabel(f"Eventos / {anchob:.0f} ns")
+    ax.set_ylabel("Número de eventos")          # por intervalo; el ancho va en el pie de figura
     ax.set_ylim(0, None)
     ax.legend(loc="upper right", facecolor="white", framealpha=0.9)
     ax.figure.tight_layout()

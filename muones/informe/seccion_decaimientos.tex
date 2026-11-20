@@ -1,182 +1,244 @@
-% Sección de vida media del muón (práctica de muones)
-% Requiere en el preámbulo:
-%   \usepackage{graphicx}
-%   \usepackage{subcaption}
-% Ajustar la ruta "figuras/" según dónde estén los PDF.
-% Figuras y números: muones/figuras/fig_decaimientos.py
-% Referencias que cita (\cite{pdg}, \cite{suzuki}):
-%   S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024).
-%   T. Suzuki, D. F. Measday y J. P. Roalsvig, Phys. Rev. C 35, 2212 (1987).
+% Sección 3.2 del informe de muones: decaimientos y vida media.
+% Reemplaza el texto que hoy está debajo de \subsection{Decaimientos y Vida media del muón}.
+%
+% Requiere en el preámbulo:  \usepackage{graphicx}
+% (las letras (a) y (b) de las figuras ya vienen dentro de los PDF)
+%
+% Antes de compilar:
+%   - Las figuras están en esta misma carpeta (muones/informe); ajustar la ruta de
+%     \includegraphics a donde se suban.
+%   - Cambiar \ref{eq:decaimiento} y \ref{eq:captura} por las etiquetas de las Ecs. 1 y 2
+%     de la Introducción, y \ref{fig:disp_apilados} por la de la Fig. 2a.
+%   - Agregar a la bibliografía las dos referencias que se citan:
+%       \bibitem{pdg} S. Navas et al. (Particle Data Group), Review of Particle Physics,
+%           Phys. Rev. D 110, 030001 (2024).
+%       \bibitem{suzuki} T. Suzuki, D. F. Measday y J. P. Roalsvig, Total nuclear capture
+%           rates for negative muons, Phys. Rev. C 35, 2212 (1987).
+%
+% Figuras y números: fig_decaimientos.py y fig_ejemplos_filtrado.py (en esta carpeta).
 
-\section{Vida media del muón}
+\subsection{Decaimientos y Vida media del muón}
 
-\subsection{Todos los decaimientos}
+Con los módulos apilados y la placa de hierro (Fig.~\ref{fig:disp_apilados}) se
+registraron 978\,340 eventos. Casi todos son muones que atraviesan el dispositivo
+sin frenar y dejan un solo pulso en cada módulo. Los que interesan son los que
+frenan y decaen: además del pulso de entrada del muón aparece, más tarde y en
+alguno de los módulos, el pulso del electrón o positrón del decaimiento. Después
+del filtrado que se describe a continuación quedan 2542 decaimientos.
 
-Con los módulos apilados (Fig.~\ref{fig:disp_apilados}) se registraron 978\,340
-eventos. Un muón que frena dentro del detector y decae deja dos pulsos: el de
-entrada y, más tarde, el del electrón del decaimiento. Se seleccionaron los
-eventos que tienen un segundo pulso de al menos 60~mV en alguno de los tres
-centelladores, entre 60 y 1400~ns después del de entrada. El límite inferior
-asegura que el segundo pulso esté bien separado del primero y el superior lo fija
-la ventana de adquisición, de 1{,}7~$\mu$s. Quedan 2542 decaimientos.
+\paragraph{Qué se considera un decaimiento.}
+Cada evento tiene tres trazas, una por módulo. Se considera decaimiento a un
+evento en el que, después del pulso del muón, aparece un segundo pulso en
+\emph{cualquiera} de las tres trazas, sea o no la misma en la que se vio al muón:
+\begin{itemize}
+    \item El \emph{pulso de entrada} es el del muón. Aparece en el instante del
+    disparo en todos los módulos que el muón atraviesa: siempre en el 1, donde debe
+    tener al menos 60~mV, y en el 2, por la condición con la que se guardaron los
+    eventos; en el 3 aparece solo si el muón cruza la placa de hierro.
+    \item El \emph{segundo pulso} se atribuye al electrón o positrón del
+    decaimiento. Es el primer pulso que aparece después del de entrada en alguno de
+    los tres módulos, y debe tener al menos 60~mV y una duración de entre 10 y
+    30~ns.
+\end{itemize}
+El electrón sale en cualquier dirección, de modo que el segundo pulso no tiene por
+qué aparecer en el último módulo que atravesó el muón. Por eso se cuentan por igual
+dos tipos de eventos. En unos, el segundo pulso aparece en una traza que ya tenía
+pulso de entrada, y esa traza muestra dos pulsos sucesivos
+(Fig.~\ref{fig:ejemplos_filtrado}b). En los otros aparece en una traza que no lo
+tenía: es el caso de un muón que frena en el hierro, con pulso de entrada solo en
+los módulos 1 y 2, cuyo electrón sale hacia abajo y deja en el módulo 3 el único
+pulso de esa traza (Fig.~\ref{fig:ejemplos_filtrado}a). De los 2542 decaimientos,
+2201 son del primer tipo y 341 del segundo. El pulso del electrón puede verse
+además en más de un módulo a la vez.
 
-El tiempo entre los dos pulsos, $\Delta t$, se ajustó por máxima verosimilitud,
-sin agrupar los datos en intervalos, con una exponencial normalizada en la ventana
-$[a, b] = [60, 1400]$~ns,
-\begin{equation}
-    f(\Delta t;\tau) = \frac{e^{-\Delta t/\tau}}{\tau\left(e^{-a/\tau} - e^{-b/\tau}\right)} ,
-    \label{eq:exponencial}
-\end{equation}
-cuyo único parámetro es la vida media $\tau$. El resultado es
+El tiempo de decaimiento $\Delta t$ es el que pasa entre que el muón frena y que
+aparece el electrón, es decir, entre el comienzo del pulso de entrada y el
+comienzo del segundo pulso, estén o no en la misma traza. El muón atraviesa los
+módulos en menos de 1~ns, por lo que el pulso de entrada es simultáneo en todos
+ellos (sus comienzos difieren en menos de 2~ns, un intervalo de muestreo) y como
+referencia se usó el del módulo 1. Se aceptan los eventos con $\Delta t$ entre 60
+y 1400~ns. Se descartan los eventos que además del pulso de entrada y del segundo
+pulso tienen algún otro de más de 40~mV, antes o después de la entrada, porque en
+ese caso no se puede decidir cuál corresponde al electrón.
+
+\paragraph{Filtrado de eventos.}
+Los pulsos se buscaron sobre las trazas suavizadas con un promedio móvil de 10~ns,
+que atenúa el ruido de alta frecuencia de la placa, y sus amplitudes se midieron
+sobre esas trazas. La definición anterior se aplicó a los 978\,340 eventos con los
+siguientes cortes, uno después del otro:
+\begin{enumerate}
+    \item Traza sin interferencia, con un criterio análogo al de la sección
+    anterior, y pulso de entrada de al menos 60~mV en el módulo 1: quedan 976\,608
+    eventos.
+    \item Un segundo pulso, posterior al de entrada, en alguno de los tres módulos:
+    quedan 4664 eventos, el 0{,}5~\%.
+    \item Amplitud del segundo pulso de al menos 60~mV, la misma que se le pide al
+    de entrada: quedan 2690 eventos. Es un criterio conservador, que descarta
+    también pulsos reales de menor amplitud. Con umbrales de entre 30 y 60~mV la
+    vida media obtenida cambia menos que su incerteza.
+    \item Tiempo entre los dos pulsos, $\Delta t$, entre 60 y 1400~ns: quedan 2550
+    eventos. El límite inferior se eligió porque a tiempos más cortos el segundo
+    pulso se superpone con el de entrada y no siempre se detecta (no se encontró
+    ninguno a menos de 40~ns); el superior lo fija la ventana de adquisición, de
+    1700~ns.
+    \item Duración del segundo pulso entre 10 y 30~ns, para descartar señales que
+    no tienen la forma de un pulso del fotomultiplicador: quedan 2542 eventos.
+    Ninguno de ellos tiene otro pulso de más de 40~mV.
+\end{enumerate}
+La Fig.~\ref{fig:ejemplos_filtrado} muestra dos de los decaimientos
+seleccionados. Según en qué módulos aparece el pulso de entrada se distingue
+además dónde frenó el muón: si no hay pulso de entrada en el módulo 3, el muón
+frenó antes de llegar a él, en la placa de hierro
+(Fig.~\ref{fig:ejemplos_filtrado}a); si lo hay en los tres, cruzó el hierro y frenó
+en el plástico del módulo 3 (Fig.~\ref{fig:ejemplos_filtrado}b).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{ejemplos_filtrado.pdf}
+    \caption{Dos decaimientos seleccionados. Cada columna es un evento y cada fila,
+    la tensión de un módulo en función del tiempo. Los pulsos se buscan sobre la
+    traza suavizada con un promedio de 10~ns, y el umbral para el segundo pulso es
+    de 60~mV. (a)~Muón que frena en el hierro: hay pulso de entrada en los
+    módulos 1 y 2 pero no en el 3, y el electrón aparece 659~ns después en el
+    módulo 3. (b)~Muón que cruza el hierro y frena en el módulo 3: hay pulso de
+    entrada en los tres módulos y el electrón aparece 845~ns después.}
+    \label{fig:ejemplos_filtrado}
+\end{figure}
+
+\paragraph{Vida media.}
+El tiempo entre los dos pulsos, $\Delta t$, se ajustó con la exponencial de la
+Ec.~\ref{eq:decaimiento}, normalizada en la ventana de 60 a 1400~ns. El ajuste se
+hizo por máxima verosimilitud sobre los 2542 tiempos, sin agruparlos en un
+histograma, y se obtuvo
 \begin{equation}
     \tau = 1948^{+219}_{-179}~\text{ns} ,
 \end{equation}
 donde la incerteza es el intervalo en el que el logaritmo de la verosimilitud baja
-$1/2$ respecto de su máximo. La Fig.~\ref{fig:decaimientos_todos} muestra que la
-exponencial describe bien los datos ($\chi^2 = 17{,}6$ con 18 grados de libertad).
+$1/2$ respecto de su máximo. La exponencial describe bien los datos
+(Fig.~\ref{fig:decaimientos_todos}): sobre el histograma de la figura,
+$\chi^2 = 7{,}8$ con 14 grados de libertad, con un p-valor de 0{,}90.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figuras/decaimientos_todos.pdf}
+    \includegraphics[width=0.8\textwidth]{decaimientos_todos.pdf}
     \caption{Distribución del tiempo entre el pulso de entrada del muón y el del
     electrón, $\Delta t$, para los 2542 decaimientos seleccionados. Cada punto es el
-    número de eventos $N$ en un intervalo de 67~ns y las barras, $\sqrt{N}$. La curva
-    es el ajuste de una exponencial (Ec.~\ref{eq:exponencial}) por máxima
-    verosimilitud sobre los datos sin agrupar: $\tau = 1948^{+219}_{-179}$~ns
-    ($\chi^2 = 17{,}6$ con 18 grados de libertad).}
+    número de eventos $N$ en un intervalo de 84~ns y las barras, $\sqrt{N}$. La curva
+    es el ajuste de una exponencial por máxima verosimilitud:
+    $\tau = 1948^{+219}_{-179}$~ns.}
     \label{fig:decaimientos_todos}
 \end{figure}
 
 El valor obtenido es menor que la vida media del muón libre,
-$\tau_\mu = 2197$~ns~\cite{pdg}, aunque la diferencia, de 249~ns, es de apenas
-1{,}1 veces la incerteza. Un valor más bajo es lo que se espera cuando los muones
-decaen dentro de un material. Los muones positivos frenados decaen con la vida
-media libre. Los negativos, en cambio, quedan ligados a un átomo del material y
-pueden ser capturados por el núcleo ($\mu^- + p \to n + \nu_\mu$) antes de decaer.
-La captura compite con el decaimiento, de modo que los $\mu^-$ desaparecen más
-rápido,
-\begin{equation}
-    \frac{1}{\tau_{\mu^-}} = \frac{1}{\tau_\mu} + \Lambda_\text{cap} ,
-\end{equation}
-y los que llegan a decaer lo hacen con esa vida media más corta. La tasa de captura
-$\Lambda_\text{cap}$ crece rápidamente con el número atómico: en el carbono del
-plástico centellador $\tau_{\mu^-} = 2026$~ns, apenas menor que la libre, mientras
-que en el hierro es de solo 206~ns~\cite{suzuki}. La muestra mezcla muones de las
-dos cargas, frenados en el plástico y en la placa de hierro, y una única
-exponencial ajustada a esa mezcla da una vida media efectiva menor que la del muón
-libre.
+$\tau_\mu = 2197$~ns~\cite{pdg}, aunque la diferencia es de solo 1{,}1 veces la
+incerteza, por lo que los dos valores son compatibles. Un valor más bajo es de
+todos modos lo esperado, porque los muones no decaen en el vacío sino dentro de un
+material. Los $\mu^+$ frenados decaen con la vida media libre, pero los $\mu^-$
+pueden además ser capturados por un núcleo, y entonces su vida media es la
+$\tau_\text{eff}$ de la Ec.~\ref{eq:captura}. La tasa de captura crece rápidamente
+con el número atómico: en el carbono del plástico centellador
+$\tau_\text{eff} = 2026$~ns, apenas menor que la libre, mientras que en el hierro es
+de solo 206~ns~\cite{suzuki}. Los decaimientos medidos mezclan muones de las dos
+cargas, frenados en el plástico y en el hierro, y una única exponencial ajustada a
+esa mezcla da una vida media menor que $\tau_\mu$.
 
-\subsection{Decaimientos en el hierro y en el plástico}
-
-Si esta explicación es correcta, la componente rápida debe aparecer solo en los
-muones que frenan en el hierro. Para ponerlo a prueba se separaron los
-decaimientos en dos grupos, según en qué centelladores hay pulso de entrada:
+\paragraph{Decaimientos en el hierro y en el plástico.}
+Si esta explicación es correcta, los decaimientos rápidos deben aparecer solo en
+los muones que frenan en el hierro. Para ponerlo a prueba se separaron los
+decaimientos en dos grupos, según en qué módulos se ve el pulso de entrada
+(Fig.~\ref{fig:ejemplos_filtrado}):
 \begin{itemize}
-    \item \textbf{Frena en el hierro} (1888 eventos): pulso de entrada en los
-    centelladores 1 y 2, y no en el 3. El muón no llegó al centellador 3.
-    \item \textbf{Frena en el centellador 3} (654 eventos): pulso de entrada en los
-    tres centelladores. El muón cruzó el hierro y frenó en el plástico del
-    centellador 3.
+    \item \textbf{Frena en el hierro} (1888 eventos): hay pulso de entrada en los
+    módulos 1 y 2, pero no en el 3. El muón no llegó al módulo 3.
+    \item \textbf{Frena en el módulo 3} (654 eventos): hay pulso de entrada en los
+    tres módulos. El muón cruzó el hierro y frenó en el plástico del módulo 3.
 \end{itemize}
-
-A cada grupo se le ajustó una exponencial (Ec.~\ref{eq:exponencial}) y la suma de
-dos,
+A cada grupo se le ajustó una exponencial y también la suma de dos,
 \begin{equation}
-    g(\Delta t) = \phi\, f(\Delta t;\tau_\text{r}) + (1-\phi)\, f(\Delta t;\tau_\text{l}) ,
+    N(\Delta t) \propto \frac{\phi}{\tau_\text{r}}\, e^{-\Delta t/\tau_\text{r}}
+    + \frac{1-\phi}{\tau_\text{l}}\, e^{-\Delta t/\tau_\text{l}} ,
     \label{eq:dos_exponenciales}
 \end{equation}
 con una vida media rápida $\tau_\text{r}$, una lenta $\tau_\text{l}$ y la fracción
-$\phi$ de eventos de la componente rápida, las tres libres. Los resultados están
-en la Tabla~\ref{tab:dos_grupos} y en la Fig.~\ref{fig:dos_grupos}. La mejora del
-ajuste al agregar la segunda exponencial se mide con el aumento del logaritmo de
-la verosimilitud, $2\,\Delta\ln L$. Para saber si esa mejora es significativa, para
-cada grupo se generaron 200 muestras simuladas con una sola exponencial y el mismo
-número de eventos, y se las ajustó de la misma manera. La probabilidad $p$ de la
-tabla es la fracción de esas muestras en las que la segunda exponencial mejora el
-ajuste tanto o más que en los datos, es decir, la probabilidad de obtener esa
-mejora por azar cuando no hay una segunda componente.
+$\phi$ de decaimientos rápidos, las tres libres. La mejora del ajuste al agregar
+la segunda exponencial se midió con el aumento del logaritmo de la verosimilitud,
+$2\,\Delta\ln L$. Su p-valor es la probabilidad de obtener una mejora igual o mayor
+por azar, cuando en realidad hay una sola exponencial. Para calcularlo se
+generaron, para cada grupo, 200 muestras simuladas con una sola exponencial y el
+mismo número de eventos, se las ajustó de la misma manera y se contó en qué
+fracción de ellas la mejora iguala o supera a la de los datos. Las vidas medias
+obtenidas están en la Tabla~\ref{tab:taus} y los ajustes, en la
+Fig.~\ref{fig:dos_grupos}.
 
 \begin{table}[htbp]
     \centering
-    \begin{tabular}{lcc}
+    \renewcommand{\arraystretch}{1.8}
+    \begin{tabular}{lccc}
         \hline
-         & Frena en el hierro & Frena en el centellador 3 \\
+         & Una exponencial & \multicolumn{2}{c}{Dos exponenciales} \\
+         & $\tau$ [ns] & $\tau_\text{r}$ [ns] & $\tau_\text{l}$ [ns] \\
         \hline
-        Eventos & 1888 & 654 \\
-        \hline
-        \multicolumn{3}{l}{\textit{Una exponencial}} \\
-        $\tau$ [ns] & $1817^{+224}_{-179}$ & $2454^{+816}_{-491}$ \\
-        $\chi^2$ / grados de libertad & $17{,}3$ / 18 & $14{,}6$ / 18 \\
-        \hline
-        \multicolumn{3}{l}{\textit{Dos exponenciales}} \\
-        $\tau_\text{r}$ [ns] & 42 (menor que 105) & 203 (sin determinar) \\
-        $\tau_\text{l}$ [ns] & $2025^{+252}_{-236}$ & 2875 (mayor que 2101) \\
-        $\phi$ [\%] & $1{,}5^{+1{,}5}_{-0{,}7}$ & $2{,}2$ (menor que $37{,}5$) \\
-        $\chi^2$ / grados de libertad & $15{,}0$ / 16 & $14{,}3$ / 16 \\
-        \hline
-        \multicolumn{3}{l}{\textit{Mejora al agregar la segunda exponencial}} \\
-        $2\,\Delta\ln L$ & $3{,}20$ & $0{,}18$ \\
-        Probabilidad de obtenerla por azar, $p$ & 7~\% & 53~\% \\
+        Todos los decaimientos & $1948^{+219}_{-179}$ & --- & --- \\
+        Frena en el hierro & $1817^{+224}_{-179}$ & $42^{+71}_{-25}$ & $2025^{+361}_{-257}$ \\
+        Frena en el módulo 3 & $2454^{+816}_{-491}$ & $203^{+\infty}_{-203}$ & $2875^{+\infty}_{-876}$ \\
         \hline
     \end{tabular}
-    \caption{Ajustes de una y de dos exponenciales al tiempo entre pulsos de cada
-    grupo, en la ventana de 60 a 1400~ns. Las incertezas y las cotas son intervalos
-    de 68~\%. El $\chi^2$ se calculó sobre los histogramas de la
-    Fig.~\ref{fig:dos_grupos}.}
-    \label{tab:dos_grupos}
+    \caption{Vidas medias obtenidas al ajustar una exponencial y la suma de dos
+    (Ec.~\ref{eq:dos_exponenciales}) al tiempo entre pulsos. Las incertezas son
+    intervalos de 68~\%. En el módulo 3 el ajuste de dos exponenciales no acota
+    $\tau_\text{r}$ ni el límite superior de $\tau_\text{l}$. A todos los decaimientos
+    juntos solo se les ajustó una exponencial.}
+    \label{tab:taus}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}[b]{0.8\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{figuras/decaimientos_hierro.pdf}
-        \caption{Frena en el hierro.}
-        \label{fig:decaimientos_hierro}
-    \end{subfigure}
-
-    \vspace{0.5em}
-    \begin{subfigure}[b]{0.8\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{figuras/decaimientos_centellador3.pdf}
-        \caption{Frena en el centellador 3.}
-        \label{fig:decaimientos_centellador3}
-    \end{subfigure}
-
+    \includegraphics[width=\textwidth]{decaimientos_grupos.pdf}
     \caption{Distribución del tiempo entre pulsos $\Delta t$ para (a)~los 1888
     muones que frenan en el hierro y (b)~los 654 que lo cruzan y frenan en el
-    centellador 3. Cada punto es el número de eventos $N$ en un intervalo de 67~ns
-    y las barras, $\sqrt{N}$. Las curvas son los ajustes de una exponencial
-    (Ec.~\ref{eq:exponencial}, línea llena) y de la suma de dos
-    (Ec.~\ref{eq:dos_exponenciales}, línea de trazos), con los parámetros de la
-    Tabla~\ref{tab:dos_grupos}. En (a) la segunda exponencial describe el exceso de
-    eventos a $\Delta t$ cortos; en (b) las dos curvas casi coinciden.}
+    módulo 3. Cada punto es el número de eventos $N$ en un intervalo de 84~ns y las
+    barras, $\sqrt{N}$. Las curvas son los ajustes de una exponencial (línea llena) y
+    de la suma de dos (Ec.~\ref{eq:dos_exponenciales}, línea de trazos), con las
+    vidas medias de la Tabla~\ref{tab:taus}. En (a) el primer punto queda por
+    encima de la exponencial y la segunda componente describe ese exceso de
+    decaimientos rápidos; en (b) los puntos fluctúan alrededor de la exponencial y
+    las dos curvas casi coinciden.}
     \label{fig:dos_grupos}
 \end{figure}
 
 Con una sola exponencial, la vida media de los muones que frenan en el hierro,
-$1817^{+224}_{-179}$~ns, es menor que la libre, mientras que la de los que frenan
-en el centellador 3, $2454^{+816}_{-491}$~ns, es compatible con ella y con la
-esperada en el plástico.
+$1817^{+224}_{-179}$~ns, es menor que la del muón libre, mientras que la de los que
+frenan en el módulo 3, $2454^{+816}_{-491}$~ns, es compatible con ella y con la
+esperada en el plástico. Las incertezas son grandes y los dos valores son también
+compatibles entre sí.
 
-Al agregar la segunda exponencial, los dos grupos se comportan distinto. En el
-grupo del hierro el ajuste mejora ($2\,\Delta\ln L = 3{,}20$): la componente rápida
-describe un exceso de eventos a $\Delta t$ cortos
-(Fig.~\ref{fig:decaimientos_hierro}) y la lenta,
-$\tau_\text{l} = 2025^{+252}_{-236}$~ns, queda compatible con la vida media del
-muón libre. Una mejora así aparece por azar en el 7~\% de las muestras simuladas.
-Los datos no alcanzan para medir la vida media rápida: el ajuste da 42~ns, pero si
+Al agregar la segunda exponencial los dos grupos se comportan distinto. En el grupo
+del hierro el ajuste mejora ($2\,\Delta\ln L = 3{,}20$), con un p-valor de 0{,}07.
+La componente rápida describe el exceso de eventos a $\Delta t$ cortos
+(Fig.~\ref{fig:dos_grupos}a), con una fracción de decaimientos rápidos
+$\phi = 1{,}5^{+1{,}6}_{-0{,}9}$~\%, y la lenta,
+$\tau_\text{l} = 2025^{+361}_{-257}$~ns, queda compatible con $\tau_\mu$. La vida
+media rápida no se puede medir con esta estadística: el ajuste da 42~ns, pero si
 se fijan las dos vidas medias en los valores esperados, 206 y 2197~ns, la
-verosimilitud apenas empeora ($\Delta\ln L = 0{,}86$) y la fracción rápida resulta
-de 3{,}7~\%. En el grupo del centellador 3, en cambio, la segunda exponencial no
-mejora el ajuste ($2\,\Delta\ln L = 0{,}18$, que se obtiene por azar en el 53~\% de
-los casos), sus parámetros quedan sin determinar y la fracción rápida es compatible
-con cero.
+verosimilitud casi no cambia ($\Delta\ln L = 0{,}86$) y la fracción de decaimientos
+rápidos resulta de 3{,}7~\%. En el grupo del módulo 3, en cambio, la segunda
+exponencial no mejora el ajuste ($2\,\Delta\ln L = 0{,}18$, con un p-valor de
+0{,}53), sus vidas medias quedan sin determinar y la fracción rápida es compatible
+con cero ($\phi$ menor que 39~\%).
 
-En resumen, la componente rápida aparece en los muones que frenan en el hierro y
-no en los que frenan en el plástico. Esto es consistente con que la vida media
-medida con todos los eventos resulte menor que la del muón libre por la captura de
-los $\mu^-$ en el hierro. La evidencia es débil: una probabilidad de 7~\% no
-alcanza el 5~\% que se usa habitualmente para considerar significativa una mejora,
-de modo que los datos no permiten afirmarlo. La limitación principal es la ventana
-de adquisición, más corta que una vida media.
+En resumen, con esta selección los decaimientos rápidos aparecen en los muones que
+frenan en el hierro y no en los que frenan en el plástico. Esto es consistente con
+que la vida media medida con todos los eventos resulte menor que la del muón libre
+por la captura de los $\mu^-$ en el hierro, pero los datos no alcanzan para
+afirmarlo. El p-valor de 0{,}07 no llega al 0{,}05 que se usa habitualmente para
+considerar significativa una mejora. Además, el resultado descansa en los pocos
+decaimientos con $\Delta t$ más cortos y depende de los criterios de selección: si
+la ventana se hace empezar en 80 o en 100~ns en lugar de 60~ns, o si el umbral del
+segundo pulso se baja de 60 a 30~mV, la diferencia entre los dos grupos desaparece.
+
+Las limitaciones principales son la cantidad de decaimientos, la ventana de
+adquisición, que es más corta que una vida media, y la dificultad para separar dos
+pulsos muy cercanos. Una medición con más eventos, una ventana de varias vidas
+medias y mejor resolución a tiempos cortos reduciría la incerteza de $\tau$ y
+permitiría medir por separado las dos componentes, y con eso confirmar o descartar
+el efecto de la captura en el hierro.
