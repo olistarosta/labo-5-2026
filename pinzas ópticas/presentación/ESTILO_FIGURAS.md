@@ -2,7 +2,7 @@
 
 Los gráficos de datos de la presentación de pinzas ópticas. Es una variante de
 [`ESTILO_FIGURAS.md`](../../ESTILO_FIGURAS.md) (la guía de los informes) para que las
-figuras se vean como parte de la diapositiva: mismo papel, misma tinta, misma letra.
+figuras se vean como parte de la diapositiva: mismo papel, misma tinta, una letra con serif como la del texto.
 Vale solo para lo que está en `presentación/`; las figuras del análisis y de los informes
 siguen la guía de la raíz.
 
@@ -25,13 +25,19 @@ una función por figura, leyendo las tablas de `<objetivo>/resultados/`.
 | | Informes | Presentación |
 |---|---|---|
 | Fondo | gris de seaborn, grilla blanca | transparente (se apoya en la tarjeta clara de la diapositiva), grilla gris muy tenue |
-| Letra | serif genérica, 14 pt | Sitka, la de las diapositivas: 12 pt en los ejes, 11 pt en marcas y leyenda |
+| Letra | serif genérica, 14 pt | DejaVu Serif: 11.5 pt en los ejes, 10.5 pt en marcas y leyenda |
 | Marco | sin marco | marco fino completo, gris |
 | Colores | verde azulado y coral | la paleta de abajo |
 | Ajuste | gris pizarra `#264653`, 2 pt | tinta `#1C222B`, 1.6 pt |
 | Leyenda | recuadro blanco | sin recuadro; si no entra sin tapar datos, va arriba, fuera de los ejes |
-| Tamaño | 8 × 4.5 pulgadas | **el tamaño con que va en la diapositiva**, así los 12 pt se ven de 12 pt |
+| Tamaño | 8 × 4.5 pulgadas | **el tamaño con que va en la diapositiva**, así la letra se ve del cuerpo que dice |
 | Archivos | `.pdf` y `.png` | `.png` a 300 dpi con fondo transparente (el que usa el pptx) y `.svg` (para la versión HTML) |
+
+## Letra
+
+DejaVu Serif, también en las fórmulas (`mathtext.fontset: dejavuserif`). Se eligió porque **viene con
+matplotlib**: no hay que instalar nada y la figura sale idéntica en Windows, Linux y Mac. Las diapositivas
+usan Sitka, que solo está en Windows; las figuras no dependen de ella.
 
 ## Colores
 
@@ -86,7 +92,7 @@ E.guardar(fig, "1 - movimiento browniano/msd_promedio")        # .png y .svg en 
 | `potencial_cerca` | `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` |
 | `rigidez_potencia` | `ocho_escalones.csv`, `ocho_ajustes.csv` |
 | `cociente_acumulado` | `verosimilitud_pasos.csv` |
-| `mapa_de_fuerza`, `pozo_de_potencial` | `pozo_mapa.csv`, `fuerza_en_pN.csv` |
+| `mapa_de_fuerza`, `pozo_de_potencial` | `pozo_mapa_misma_cantidad.csv`, `pozo_potencial_misma_cantidad.csv`, `fuerza_en_pN.csv` |
 
 Para agregar una: una función nueva en `figuras_presentacion.py`, con el tamaño que va a tener
 en la diapositiva, y sumarla a la lista `FIGURAS` de abajo.

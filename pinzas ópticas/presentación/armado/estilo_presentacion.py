@@ -12,7 +12,6 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, "..", "recursos", "figuras")
@@ -34,12 +33,15 @@ PUNTOS = dict(ms=6.5, mew=0.9, mec="white", elinewidth=1.2, capsize=0, zorder=3)
 AJUSTE = dict(color=TINTA, lw=1.6, zorder=2)                                          # ajuste o curva teórica
 
 
+# --- letra: DejaVu Serif viene con matplotlib, así que la figura sale igual en Windows, Linux y Mac sin instalar nada
+LETRA = "DejaVu Serif"
+
+
 def aplicar():
-    font_manager.fontManager.addfont("C:/Windows/Fonts/SitkaVF.ttf")
     plt.rcParams.update({
-        "font.family": ["Sitka", "Cambria Math", "DejaVu Sans"], "font.size": 12,
-        "axes.labelsize": 12, "xtick.labelsize": 11, "ytick.labelsize": 11, "legend.fontsize": 11,
-        "mathtext.fontset": "custom", "mathtext.rm": "Sitka", "mathtext.it": "Sitka:italic", "mathtext.default": "regular",
+        "font.family": LETRA, "font.size": 11.5,
+        "axes.labelsize": 11.5, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5, "legend.fontsize": 10.5,
+        "mathtext.fontset": "dejavuserif", "mathtext.default": "regular",
         "text.color": TINTA, "axes.labelcolor": TINTA, "xtick.labelcolor": TINTA, "ytick.labelcolor": TINTA,
         "axes.edgecolor": GRIS, "axes.linewidth": 0.8, "xtick.color": GRIS, "ytick.color": GRIS,
         "xtick.major.size": 3.5, "ytick.major.size": 3.5, "xtick.major.width": 0.8, "ytick.major.width": 0.8,
@@ -53,7 +55,7 @@ def aplicar():
 
 
 def figura(ancho, alto):
-    """Una figura del tamaño (en pulgadas) con que va en la diapositiva: así los 12 pt son 12 pt."""
+    """Una figura del tamaño (en pulgadas) con que va en la diapositiva: así el cuerpo de la letra es el de verdad."""
     return plt.subplots(figsize=(ancho, alto), layout="constrained")
 
 
