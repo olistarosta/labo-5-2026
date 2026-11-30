@@ -92,7 +92,7 @@ E.guardar(fig, "1 - movimiento browniano/msd_promedio")        # .png y .svg en 
 | `histograma_posiciones` | `potencia_histograma_LASER_5_x_30mW.csv` |
 | `potencial_cerca` | `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` |
 | `rigidez_potencia` | `ocho_escalones.csv`, `ocho_ajustes.csv` |
-| `cociente_acumulado` | `verosimilitud_pasos.csv` |
+| `un_paso_dos_modelos`, `cociente_acumulado` | `verosimilitud_pasos.csv` |
 | `mapa_de_fuerza`, `pozo_de_potencial` | `pozo_mapa_misma_cantidad.csv`, `pozo_potencial_misma_cantidad.csv`, `fuerza_en_pN.csv` |
 
 Para agregar una: una función nueva en `figuras_presentacion.py`, con el tamaño que va a tener
