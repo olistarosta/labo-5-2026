@@ -192,3 +192,10 @@ Registro de lo que se va haciendo con los datos, en orden y con fecha: qué se p
 - El $\gamma$ = 5.0 ± 0.2 ×10⁻⁸ N·s/m que usa el objetivo 2 (patadas) para pasar a pN queda dentro de lo que da el browniano con todo (4.6 a 5.6), pero su error parece optimista; ± 0.4 sería más realista. **No se cambió nada en el objetivo 2.**
 - Pasar al `patadas_cuaderno.csv` los renglones nuevos del cuaderno (movimiento vertical, `BARRIDO STEPSIZE 3`).
 - Esta tanda quedó confirmada en git (sin subir a GitHub).
+
+## 30/11/2026 — material de las partículas y dos pruebas sobre el pozo por arrastre
+
+- **Las esferas son de látex** (poliestireno, ≈ 1.05 g/cm³), 3 µm de diámetro nominal. Anotado en el `README.md` (sección «La muestra»).
+- **Inercia:** con esa densidad y la masa agregada del fluido, m ≈ 2.3 × 10⁻¹⁴ kg y τ_m = m/γ ≈ 0.5 µs (γ de las libres). La aceleración medida (diferencia segunda de ξ) llega a ~450 µm/s²: la fuerza inercial es ~10⁻⁶ de la de la trampa. La hipótesis sin inercia vale. La aceleración que se ve cerca del centro es la dinámica sobreamortiguada en un pozo no lineal, que el ajuste ya integra.
+- **Ajuste solo con la vuelta** (fase `despues`): k baja (conjunto x: 27 ± 11 contra 38 ± 4 1/s) y el error se triplica. Con τ_c ≈ 26 ms y 80–100 ms por cuadro la partícula vuelve en menos de un cuadro: solo 2 a 22 intervalos de vuelta por grabación empiezan apartados. La información está en la ida (2 a 3 intervalos útiles por patada). Con patadas sintéticas, el ajuste solo con la vuelta no tiene sesgo. Queda una diferencia ida/vuelta de ~2σ en `BARRIDO STEPSIZE 2` sin explicar (¿cambio de altura y de γ durante la patada?). No se cambió el notebook.
+- **Figuras `mapa_de_fuerza` y `pozo_de_potencial`:** ahora con un ajuste gaussiano por serie (`por_serie` en `fuerza y pozo`); el ajuste conjunto sigue usándose para los números en pN.

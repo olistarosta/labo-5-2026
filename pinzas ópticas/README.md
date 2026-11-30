@@ -47,6 +47,11 @@ pinzas ópticas/
 
 **Dónde escribe cada notebook.** Lo decide `codigo/carpetas.py`: `figuras("patadas")` y `resultados("patadas")` son las carpetas del objetivo 2, y así con `"browniano"`, `"potencia"` y `"comun"`.
 
+## La muestra
+
+- **Partículas:** esferas de **látex** (poliestireno, densidad ≈ 1.05 g/cm³), 3 µm de diámetro nominal (R = 1.5 µm). Dato confirmado el 30/11.
+- **Fluido:** agua con glicerina (ver la pregunta 2 de abajo).
+
 ## Preguntas abiertas
 
 Por orden de cuánto pesan. El detalle está en el `DUDAS.md` de cada objetivo.

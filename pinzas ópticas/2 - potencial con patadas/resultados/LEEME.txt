@@ -28,11 +28,30 @@ patadas.csv                 UNA FILA POR MOVIMIENTO DE LA PLATINA, todas las gra
 fuerza_resumen.csv          las patadas confiables con partícula atrapada al empezar (sin LASER NE),
                             con las mismas columnas más desplazamiento_um (fuerza y pozo, sección 4)
 
-pozo_mapa.csv               FUERZA DE LA TRAMPA / γ CONTRA POSICIÓN, promediada por tramos (fuerza y pozo, sección 2)
+pozo_mapa_<versión>.csv     FUERZA DE LA TRAMPA / γ CONTRA POSICIÓN, promediada por tramos (fuerza y pozo, sección 2)
+                            <versión>: 15_tramos y 20_tramos (del mismo ancho, 0.53 y 0.40 µm, uno centrado en 0)
+                            o tramos_originales (de 0.15 a 2 µm, más finos cerca del centro)
+                            o misma_cantidad (4 intervalos por tramo, alargados hasta 0.15 µm de ancho; los de
+                            menos de 2 no se usan; mismas exclusiones que la siguiente)
+                            o ancho_fijo_con_minimo (grilla de 0.15 µm; un tramo con menos de 4 intervalos se
+                            junta con los siguientes, sin pasar de 0.75 µm de ancho, así que puede tener 1;
+                            en los de menos de 3, err_u_um_s usa el desvío típico de los tramos de la serie
+                            con ξ > 0.3 µm; sin los que recorren más de 2 µm en un cuadro, solo
+                            xi_um > -0.05; es la primera de las 4 ubicaciones de la grilla)
   grabacion, eje            eje de las patadas (x horizontal, y vertical)
-  xi_um                     posición media de la partícula a lo largo de la patada, desde el centro
+  xi_um                     posición media de los intervalos del tramo, desde el centro
   u_um_s                    mediana de F_trampa/γ en ese tramo [µm/s]; negativo = hacia el centro
-  err_u_um_s, n             desvío robusto / raíz de n, y cantidad de intervalos
+  err_u_um_s, n             max(desvío robusto, 0.3) / raíz de n, y cantidad de intervalos
+
+pozo_potencial_<versión>.csv  EL POZO EN kT: integral (trapecios) del mapa de la misma versión (fuerza y pozo, sección 5)
+  (columnas del mapa)       solo los tramos con xi_um > -0.05
+  U_kT                      −γ ∫ u dξ desde xi_um hasta el último tramo, en k_BT (U = 0 en el último)
+  err_U_trapecios_kT        err_u_um_s de cada tramo propagado por los trapecios (tramos independientes)
+  err_U_gamma_kT            |U| · error relativo de γ (escala común a todos los puntos)
+  err_U_tramos_kT           solo en misma_cantidad y ancho_fijo_con_minimo: desvío de U entre las 4 formas de cortar
+                            (U es el promedio de las 4, interpolado en las xi_um de la primera); 0 en las otras
+  err_U_kT                  trapecios y tramos en cuadratura (la barra de la figura); SIN γ, que es una escala
+                            común a los puntos y a las curvas de ajuste
 
 pozo_ajustes.csv            AJUSTE DE UN POZO GAUSSIANO por grabación y eje (fuerza y pozo, sección 3)
   k, err_k                  κ/γ [1/s] = 1/tau_c
