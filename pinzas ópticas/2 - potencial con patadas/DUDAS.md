@@ -6,12 +6,12 @@ Resultados a los que se refieren los impactos (30 mW, partícula de tamaño nomi
 
 | Magnitud | Valor |
 |---|---|
-| $\kappa/\gamma$ | 38 ± 4 s⁻¹ ($\tau_c$ = 26 ms, $f_c$ = 6.1 Hz) |
-| Ancho del pozo | 1.14 ± 0.09 µm |
+| $\kappa/\gamma$ | 36 ± 4 s⁻¹ ($\tau_c$ = 28 ms, $f_c$ = 5.7 Hz) |
+| Ancho del pozo | 1.18 ± 0.07 µm |
 | Fuerza máxima / $\gamma$ | 26 ± 2 µm/s |
-| Rigidez | 1.9 ± 0.2 pN/µm |
+| Rigidez | 1.8 ± 0.2 pN/µm |
 | Fuerza máxima | 1.3 ± 0.1 pN |
-| Profundidad | 600 ± 80 $k_BT$ |
+| Profundidad (gaussiana) | 610 ± 70 $k_BT$ |
 
 ## Preguntas para Lenny
 
@@ -88,7 +88,7 @@ Con la mediana temporal, una partícula quieta en la imagen pasa a ser fondo. Se
 
 ### E. Pozo gaussiano
 
-Es el modelo más simple con un máximo de fuerza y alcance finito. Describe bien los datos hasta unos 3 µm; más lejos la trampa todavía atrae un poco (la partícula volvió desde 5.6 µm), y eso el modelo no lo tiene.
+Es el modelo más simple con un máximo de fuerza y alcance finito. Describe bien los datos hasta unos 3 µm; más lejos la trampa todavía atrae un poco ($F/\gamma$ de 1 a 3 µm/s hasta 5.5 µm; la partícula vuelve sola desde 6.3 µm en 3 a 5 s), y eso el modelo no lo tiene.
 
 ### F. Qué patadas entran en el ajuste
 
@@ -116,4 +116,4 @@ La cámara le resta rojo al verde (lo encontró el análisis del barrido de pote
 
 ### K. Escapes que el pozo no explica
 
-Tres escapes con patadas chicas: `BARRIDO 1` n = 7 (5.4 µm; el cuaderno también anota escape), y `BARRIDO STEPSIZE` n = 8 y n = 15. No se investigó la causa (otra partícula que choca, una partícula distinta, un error de seguimiento). Conviene mirarlos en el MP4.
+Dos escapes con patadas chicas: `BARRIDO STEPSIZE` n = 8 y n = 15. `BARRIDO 1` n = 7 (5.4 µm) figuraba como el tercero, pero con el seguimiento hacia atrás y la ventana larga se ve que vuelve en 3.6 s, arrastrándose desde 5.6 µm; el cuaderno anota escape, así que hay que confirmarlo en el video (¿la misma partícula?). No se investigó la causa (otra partícula que choca, una partícula distinta, un error de seguimiento). Conviene mirarlos en el MP4.

@@ -33,24 +33,24 @@ Las grabaciones que se usan: `BARRIDO 1`, `BARRIDO 2`, `BARRIDO STEPSIZE`, `BARR
 
 | Magnitud | Valor |
 |---|---|
-| $\kappa/\gamma$ | 38 ± 4 s⁻¹ |
-| Tiempo de relajación | 26 ms (frecuencia de esquina 6.1 Hz) |
-| Ancho del pozo (máximo de la fuerza) | 1.14 ± 0.09 µm |
-| Alcance | la fuerza se anula pasados 3.5 µm; la partícula volvió sola desde 5.6 µm |
+| $\kappa/\gamma$ | 36 ± 4 s⁻¹ |
+| Tiempo de relajación | 28 ms (frecuencia de esquina 5.7 Hz) |
+| Ancho del pozo (máximo de la fuerza) | 1.18 ± 0.07 µm |
+| Alcance | gaussiano hasta unos 3 µm; después una cola débil (1 a 3 µm/s hasta 5.5 µm): la partícula vuelve sola desde 6.3 µm en 3 a 5 s |
 | Arrastre $\gamma$ | (5.0 ± 0.2) × 10⁻⁸ N·s/m, de la difusión de las partículas libres de la misma muestra |
-| Rigidez | 1.9 ± 0.2 pN/µm |
+| Rigidez | 1.8 ± 0.2 pN/µm |
 | Fuerza máxima | 1.3 ± 0.1 pN |
-| Profundidad del pozo | 600 ± 80 $k_BT$ |
+| Profundidad del pozo (gaussiana) | 610 ± 70 $k_BT$ |
 
-- El pozo es gaussiano dentro de lo que se puede ver, e igual en vertical y en horizontal dentro de un error de 25 a 30 %.
+- El pozo es gaussiano hasta unos 3 µm, e igual en vertical y en horizontal dentro del error (25 a 40 %). Más lejos tiene una cola que la gaussiana no tiene: en el potencial integrado suma 40 a 100 $k_BT$ entre 3 y 4.5 µm.
 - La partícula se escapa con patadas que corren la imagen más de unos 8 µm (pico de unos 35 µm/s por cuadro).
-- Errores estadísticos. Sistemáticos conocidos: hasta 8 % por el método y hasta 9 % por el punto oscuro del láser.
+- Errores estadísticos. Sistemáticos conocidos: hasta 8 % por el método y hasta 8 % por el punto oscuro del láser.
 - La rigidez coincide con la del barrido de potencias (2.0 pN/µm a 30 mW), que sale por otro camino.
 
 ## Lo que no se pudo hacer
 
 - **Ajustar el pozo** en `BARRIDO 2` (partículas chicas), `BARRIDO STEPSIZE` (todas las patadas con escape) y `LASER NE` (solo una deriva lenta).
-- **Explicar tres escapes** con patadas chicas (`BARRIDO 1` n = 7, `BARRIDO STEPSIZE` n = 8 y n = 15).
+- **Explicar dos escapes** con patadas chicas (`BARRIDO STEPSIZE` n = 8 y n = 15). `BARRIDO 1` n = 7, que figuraba como escape, vuelve despacio (3.6 s desde 5.6 µm), aunque el cuaderno anota escape: hay que mirarlo en el video.
 - **Medir la fuerza a lo largo del eje del láser** y la altura de la partícula sobre el vidrio.
 
 ## Pendiente
