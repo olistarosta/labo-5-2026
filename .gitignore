@@ -1,6 +1,7 @@
 *.toe
 *.tif
 *.mov
+*.mp4
 *.png
 
 # CSV de PIV de mas de 100 MB (GitHub no los acepta)
@@ -30,3 +31,7 @@ muones/data/Datos16al22deOctubre-*.zip
 /muones/data/run_*/
 /muones/data/_indice/
 __pycache__/
+
+# Pinzas ópticas: los pptx de la presentación llevan los videos embebidos (~37 MB cada uno).
+# Se arman con presentación/armado/armar.js; se comparten por fuera del repo.
+/pinzas ópticas/presentación/*.pptx

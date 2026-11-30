@@ -6,7 +6,7 @@
 
 1. **Desarrollo experimental:** el kit con el láser apagado (microscopio, cámara, motores), los vidrios limpios (sonicador; las muestras ya estaban preparadas), la muestra en su platina y lo que ve la cámara.
 2. **Del video a la trayectoria:** el análisis de imagen en tres pasos (limpiar la imagen, encontrar las partículas, medir el centro y seguirlas), con los videos de cada etapa lado a lado sobre el mismo tramo.
-3. **Movimiento browniano:** la partícula libre: doce trayectorias, cada una en su casilla, desplazamiento cuadrático medio, pasos gaussianos, difusión y arrastre.
+3. **Movimiento browniano:** la partícula libre: seis trayectorias, cada una en su casilla y de un color, desplazamiento cuadrático medio, pasos gaussianos, difusión y arrastre.
 4. **La pinza óptica:** se prende el láser. Una sola diapositiva con el camino del haz, y después la teoría.
 5. **Caracterización de la trampa:** primero cerca del centro (barrido de potencia: cuánto tiembla, la forma del pozo, rigidez contra potencia, verosimilitud de la trayectoria) y después lejos (patadas: el pozo entero).
 
@@ -19,7 +19,7 @@
 - **El kit** sigue las fotos y la lista de componentes de Thorlabs (EDU-OT3). Los materiales y la luz siguen la `MESA OPTICA` de TouchDesigner: mesa negra con agujeros M6 cada 25 mm, aluminio anodizado negro, postes de acero, luz suave.
 - **El pizarrón y la pantalla** son texturas (`texturas_laboratorio.py`): la física de la charla en tiza, y una ventana al estilo de ThorCam con un cuadro real de la cámara y dos resultados del análisis.
 - **Videos:** recortes de los videos reales (atrapada, patadas, barrido de potencia), en grises (canal verde) con el láser en rojo y la trayectoria medida encima. Están en `C:\datos_pinzas\PRESENTACION\` (no en el repo) y embebidos en el pptx.
-- **Los ocho videos del análisis de imagen** (`pasos.py`) se hacen con los bloques reales de la conversión (`TouchDesigner/bloques`) y los parámetros de `datos/BROWNIANO 2/parametros.json`. El tramo (cuadros 1800 a 2039) y el recorte están elegidos para que las cuatro partículas que se ven estén solas todo el tiempo. Para el paso 2 hay tres: una partícula ampliada en la imagen de trabajo (un anillo) con el corte de brillo por su centro, la misma después del realce (una montaña) y el campo entero con el realce en curvas de nivel y un punto en cada detección. El radio no sale de la detección: se mide después, alrededor del centro fino, y por eso el círculo aparece recién en el video del centro (paso 3).
+- **Los ocho videos del análisis de imagen** (`pasos.py`) se hacen con los bloques reales de la conversión (`TouchDesigner/bloques`) y los parámetros de `datos/BROWNIANO 2/parametros.json`. El tramo (cuadros 1800 a 2039) y el recorte están elegidos para que las cuatro partículas que se ven estén solas todo el tiempo. Para el paso 2 hay tres: una partícula ampliada en la imagen de trabajo (un anillo) con el corte de brillo por su centro, la misma después del realce (una montaña) y el realce del campo entero con un punto en cada detección. El radio no sale de la detección: se mide después, alrededor del centro fino, y por eso el círculo aparece recién en el video del centro (paso 3), junto con las direcciones del gradiente de brillo que se cruzan en el centro.
 - **Figuras:** rehechas desde las tablas de resultados del análisis (`<objetivo>/resultados/*.csv`) con un estilo propio, a tono con las diapositivas. El estilo está escrito en [`ESTILO_FIGURAS.md`](ESTILO_FIGURAS.md) y en código en `armado/estilo_presentacion.py`. Están en `recursos/figuras/`, en PNG (para el pptx) y SVG (para la versión HTML).
 - **Ventanas de 9 µm** (`recursos/ventanas/`): trayectorias medidas, siempre a la misma escala. Libre llena la ventana; atrapada es un punto.
 - **Colores:** papel `E9E6E0`, tinta `1C222B`, rojo del láser `D83A2B`. En el laboratorio: pared gris, mesada de roble con barniz mate (con brillo espejaba lo que tiene apoyado), plásticos apagados. Una sola familia tipográfica, Sitka (viene con Windows), y Cambria Math en las ecuaciones.
@@ -41,6 +41,8 @@ Desde `pinzas ópticas/`, en este orden (cada script explica arriba qué hace):
 | Ventanas de 9 µm | `python presentación/armado/ventanas.py` |
 | Esquema de la trampa | `python presentación/armado/esquemas.py` |
 | El pptx | `bun presentación/armado/armar.js` con `PPTXGENJS` apuntando a una instalación de pptxgenjs |
+
+Los `.pptx` no están en el repositorio (pesan unos 37 MB cada uno por los videos embebidos; están en `.gitignore`): se arman con `armar.js` o se comparten por fuera.
 
 `armar.js` pisa el pptx. Si ya lo editaste a mano, no lo corras encima: con la variable `SALIDA` escribe en otro archivo (`SALIDA="…/boceto v8.pptx" bun presentación/armado/armar.js`).
 

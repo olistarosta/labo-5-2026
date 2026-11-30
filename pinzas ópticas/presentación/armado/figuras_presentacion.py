@@ -61,16 +61,17 @@ def quieta_en_el_tiempo():
 
 # ------------------------------------------------------------------ 1 · browniano
 def trayectorias_libres():
-    """Doce microesferas libres de tamaño nominal durante 6 s, cada una en su casilla y a la misma escala.
+    """Seis microesferas libres de tamaño nominal durante unos 5 s, cada una en su casilla, a la misma escala y de un color.
     Tablas: todas_particulas.csv (cuáles son libres y nominales) y las trayectorias de BROWNIANO 2 y LASER 5
-    (las seis más largas de cada una; a cada una se le saca su deriva, una recta ajustada a toda su trayectoria)."""
+    (las tres más largas de cada una; a cada una se le saca su deriva, una recta ajustada a toda su trayectoria).
+    El color no significa nada: es para distinguirlas."""
     lib = tabla(O1, "todas_particulas.csv")
     lib = lib[(lib.motivo == "libre") & (lib.clase == "nominal")]
-    PASOS, COLUMNAS, CASILLA = 60, 4, 2.2                                    # cuadros por trayectoria, casillas por fila, lado de la casilla [µm]
+    PASOS, COLUMNAS, CASILLA = 60, 3, 2.2                                    # cuadros por trayectoria, casillas por fila, lado de la casilla [µm]
     tramos = []
     for grabacion in ("BROWNIANO 2", "LASER 5"):
         t = trayectorias(grabacion)
-        for pid in lib[lib.grabacion == grabacion].sort_values("cuadros", ascending=False).particula.iloc[:6]:
+        for pid in lib[lib.grabacion == grabacion].sort_values("cuadros", ascending=False).particula.iloc[:3]:
             s = t[(t.particula == pid) & t.x_px.notna() & (t.colision == 0)]
             x, y = sin_recta(s.t_s, s.x_um).values, -sin_recta(s.t_s, s.y_um).values          # y hacia arriba
             seguidos = np.flatnonzero(np.convolve(np.diff(s.cuadro.values) == 1, np.ones(PASOS - 1), "valid") == PASOS - 1)
@@ -78,12 +79,13 @@ def trayectorias_libres():
             tramos.append((x[k:k + PASOS] - x[k], y[k:k + PASOS] - y[k]))
     filas = int(np.ceil(len(tramos) / COLUMNAS))
     fig, ax = E.figura(5.9, 5.9 * (filas * CASILLA + 0.55) / (COLUMNAS * CASILLA))
+    colores = E.SERIES + (E.VIOLETA, E.TURQUESA)
     for n, (x, y) in enumerate(tramos):
         ox, oy = (n % COLUMNAS + 0.5) * CASILLA, -(n // COLUMNAS + 0.5) * CASILLA
         medio_x, medio_y = (x.max() + x.min()) / 2, (y.max() + y.min()) / 2                  # centrada en su casilla
         ax.add_patch(E.plt.Rectangle((ox - CASILLA / 2, oy - CASILLA / 2), CASILLA, CASILLA, fc="none", ec=E.REGLA, lw=0.8))
-        ax.plot(ox + x - medio_x, oy + y - medio_y, "-o", color=E.AZUL, lw=0.9, ms=2.0, mec="none", zorder=3)
-        ax.plot(ox - medio_x, oy - medio_y, "o", ms=5, color=E.TINTA, mec="white", mew=0.9, zorder=4)
+        ax.plot(ox + x - medio_x, oy + y - medio_y, "-o", color=colores[n % len(colores)], lw=1.2, ms=2.6, mec="none", zorder=3)
+        ax.plot(ox - medio_x, oy - medio_y, "o", ms=6, color=E.TINTA, mec="white", mew=0.9, zorder=4)
     y_barra = -filas * CASILLA - 0.3
     ax.plot([0, 1], [y_barra, y_barra], color=E.TINTA, lw=1.6, solid_capstyle="butt")
     ax.text(1.15, y_barra, "1 µm", va="center", fontsize=11)

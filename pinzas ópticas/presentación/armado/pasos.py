@@ -15,9 +15,10 @@ mejor en foco, es la de las ampliaciones.
   analisis_5_anillo        la partícula 22 ampliada en la imagen de trabajo: un anillo oscuro. Abajo, el brillo a lo
                            largo de la línea que pasa por su centro
   analisis_5_realce        la misma partícula después del realce (z = realce / ruido): una sola montaña
-  analisis_6_deteccion     el campo entero: imagen de trabajo con el realce encima en curvas de nivel; cada cima
-                           que pasa el umbral es una detección (punto). El radio NO sale de acá
-  analisis_7_centro        la partícula 22 ampliada, con el centro por simetría radial y, alrededor de él, su radio
+  analisis_6_deteccion     el realce del campo entero, con un punto en cada cima que pasa el umbral: las
+                           detecciones. El radio NO sale de acá
+  analisis_7_centro        la partícula 22 ampliada: las direcciones del gradiente de brillo en el anillo (líneas), que
+                           se cruzan en el centro (cruz), y el radio medido alrededor de él (círculo)
   analisis_8_trayectorias  las detecciones enlazadas (solo las que no chocan)
 
 Salida: C:/datos_pinzas/PRESENTACION/<clip>.mp4 y recursos/portadas de video/<clip>.png
@@ -48,7 +49,7 @@ PRIMERO, CUANTOS = 1800, 240            # 24 s de video, que se pasan en 8 s (×
 RECORTE = (240, 40, 880, 552)           # x0, y0, x1, y1 en px del sensor: 640 × 512
 ZOOM = c.SAL[0] / (RECORTE[2] - RECORTE[0])
 PARTICULA = 22                          # la de las ampliaciones
-AMBAR = (244, 176, 58)                  # el realce, cuando se dibuja encima de la imagen de trabajo
+AMBAR = (244, 176, 58)                  # el punto de cada detección
 
 
 class Tiffs:
@@ -117,24 +118,6 @@ def dibujar(im, formas):
     im = im.convert("RGBA")
     im.alpha_composite(capa.resize(c.SAL, Image.LANCZOS))
     return im
-
-
-NIVELES = (12.0, 24.0, 36.0)            # curvas de nivel del realce, en veces el ruido (12 es el umbral de detección)
-
-
-def con_realce(base, z):
-    """La imagen de trabajo (base, RGB) con el realce encima, en ámbar, como un mapa de alturas:
-    un velo suave y las curvas de nivel de NIVELES. Así el anillo de abajo se sigue viendo."""
-    zg = np.asarray(Image.fromarray(z.astype(np.float32), mode="F").crop(RECORTE).resize(c.SAL, Image.BICUBIC))
-    velo = np.clip((zg - NIVELES[0]) / 40.0, 0, 1) * 0.30
-    curvas = np.zeros_like(zg)
-    for n, nivel in enumerate(NIVELES):
-        m = zg > nivel
-        borde = m & ~ndimage.binary_erosion(m, iterations=2)
-        curvas = np.maximum(curvas, borde * (0.95 if n == 0 else 0.7))
-    curvas = np.clip(ndimage.gaussian_filter(curvas, 0.7) * 1.25, 0, 1)
-    alfa = Image.fromarray((np.maximum(velo, curvas) * 255).astype(np.uint8))
-    return Image.composite(Image.new("RGB", alfa.size, AMBAR), base.convert("RGB"), alfa)
 
 
 def panel(im, x, y, w, h):
@@ -223,11 +206,11 @@ def main():
             ImageDraw.Draw(rec).text((24, c.SAL[1] - TIRA + 10), rotulo, font=f_chica, fill=(*c.CREMA, 240))
             cuadros[nombre] = barra(rec, 1, ZA, arriba=True)
 
-        # detección: imagen de trabajo + realce encima en curvas de nivel; cada cima que pasa el umbral es una detección
+        # detección: el realce del campo entero, con un punto en cada cima que pasa el umbral
         formas = [marco]
         for x, y, _ in cand:
-            formas += [("punto", *px(x, y), 5.4, (30, 22, 10), 255), ("punto", *px(x, y), 3.5, (255, 250, 235), 255)]
-        cuadros["6_deteccion"] = dibujar(con_realce(base, z), formas)
+            formas += [("punto", *px(x, y), 8.5, (20, 16, 8), 255), ("punto", *px(x, y), 6.0, AMBAR, 255)]
+        cuadros["6_deteccion"] = dibujar(a_clip(gris(vista_z(z))), formas)
 
         # centro: la partícula ampliada hasta ver los píxeles, con su centro medido y su radio
         x0, y0 = int(round(cxz - LADO_Z[0] / 2)), int(round(cyz - LADO_Z[1] / 2))
@@ -236,11 +219,23 @@ def main():
             cola_zoom.append((pz.x_px[i] - cxz, pz.y_px[i] - cyz))
         cola = [((a + cxz - x0 + 0.5) * Z, (b + cyz - y0 + 0.5) * Z) for a, b in cola_zoom[-25:]]
         if cola:
-            rec = dibujar(rec, [("circulo", *cola[-1], float(radios.get(PARTICULA, r_param)) * Z, c.CREMA, 2.0, 170)])
-        rec = c.trazo(rec, cola, c.CREMA, 2.2)
+            # el gradiente de brillo en 12 puntos del borde: cada uno marca una dirección, y todas pasan cerca del centro
+            rp = float(radios.get(PARTICULA, r_param))
+            suave = ndimage.gaussian_filter(trabajo[y0:y0 + LADO_Z[1], x0:x0 + LADO_Z[0]], 0.2 * r_param)
+            gy, gx = np.gradient(suave)
+            xc, yc2 = cola_zoom[-1][0] + cxz - x0, cola_zoom[-1][1] + cyz - y0          # el centro medido, en px del recorte
+            lineas = []
+            for ang in np.arange(12) * 2 * np.pi / 12:
+                qx, qy = xc + 0.92 * rp * np.cos(ang), yc2 + 0.92 * rp * np.sin(ang)
+                u, v = ndimage.map_coordinates(gx, [[qy], [qx]], order=1)[0], ndimage.map_coordinates(gy, [[qy], [qx]], order=1)[0]
+                n = np.hypot(u, v)
+                if n > 0:
+                    s_ = -1.0 if u * (xc - qx) + v * (yc2 - qy) < 0 else 1.0                # hacia adentro
+                    lineas.append(("linea", [((qx + 0.5) * Z, (qy + 0.5) * Z), ((qx + s_ * u / n * 1.15 * rp + 0.5) * Z, (qy + s_ * v / n * 1.15 * rp + 0.5) * Z)], c.CREMA, 1.4, 150))
+            rec = dibujar(rec, lineas + [("circulo", *cola[-1], rp * Z, c.CREMA, 2.2, 210)])
         if cola:
             c.cruz(rec, *cola[-1], color=c.ROJO, r=34, hueco=0)
-        cuadros["7_centro"] = barra(rec, 1, Z, "1 µm  ·  1 píxel = 94.6 nm")
+        cuadros["7_centro"] = barra(rec, 1, Z)
 
         # trayectorias: las que quedaron en el CSV, sin los cuadros marcados como colisión
         if not prueba and i in por_cuadro:

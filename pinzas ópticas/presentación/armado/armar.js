@@ -284,18 +284,18 @@ const NOTA_ANALISIS = "Videos en C:/datos_pinzas/PRESENTACION/analisis_*.mp4: el
   videosEnFila(s, [
     ["5_anillo", "El problema", "En la imagen de trabajo cada microesfera es un anillo oscuro. Abajo, el brillo a lo largo de la línea punteada: baja dos veces, una por cada lado del anillo. Ningún punto dice «acá está»."],
     ["5_realce", "El realce", "Se invierte la imagen y se la desenfoca al tamaño de una partícula: 17 píxeles de radio, el único dato que le damos. Las dos bajadas se funden en una sola montaña, con la cima en el medio del anillo."],
-    ["6_deteccion", "La detección", "En toda la imagen, cada cima que supera 12 veces el ruido es una partícula (el punto). Las curvas son la altura del realce. Da la posición con un píxel de precisión."],
+    ["6_deteccion", "La detección", "En el realce de toda la imagen se busca la cima de cada montaña. Si supera 12 veces el ruido, ahí hay una partícula (el punto). Da la posición con un píxel de precisión."],
   ], 3.7);
   secundario(s, "Este paso solo dice dónde hay una partícula. El centro fino y el radio se miden en el paso 3.", MX, 6.45, 11.5, 0.4);
-  s.addNotes(NOTA_ANALISIS + "\nLos dos primeros videos amplían la misma partícula (la 22, la del recuadro del tercer video): es la que está mejor en foco. Se mueve menos que las otras (paso de 1.3 px por cuadro contra 2.1 a 2.5, y casi sin deriva), así que probablemente esté cerca del vidrio.\nRealce: diferencia de gaussianas sobre la imagen invertida (anchos 0.6 R y 1.5 R, con R = 17 px, el radio de la partícula en la imagen, que es un parámetro de la conversión): lo que mide como una partícula sobrevive, el grano fino y el fondo se cancelan. El resultado se lee en veces el ruido. Sirve para encontrar las partículas, no para medirlas: el suavizado borra el borde.\nDetección: máximos locales del realce por encima de 12 veces el ruido, a más de 2 R uno de otro. Curvas de nivel dibujadas: 12, 24 y 36 veces el ruido. De acá no sale ningún radio: la conversión usa siempre R = 17 px.");
+  s.addNotes(NOTA_ANALISIS + "\nLos dos primeros videos amplían la misma partícula (la 22, la del recuadro del tercer video): es la que está mejor en foco. Se mueve menos que las otras (paso de 1.3 px por cuadro contra 2.1 a 2.5, y casi sin deriva), así que probablemente esté cerca del vidrio.\nRealce: diferencia de gaussianas sobre la imagen invertida (anchos 0.6 R y 1.5 R, con R = 17 px, el radio de la partícula en la imagen, que es un parámetro de la conversión): lo que mide como una partícula sobrevive, el grano fino y el fondo se cancelan. El resultado se lee en veces el ruido. Sirve para encontrar las partículas, no para medirlas: el suavizado borra el borde.\nDetección: máximos locales del realce por encima de 12 veces el ruido, a más de 2 R uno de otro. De acá no sale ningún radio: la conversión usa siempre R = 17 px.");
 }
 {
   const s = contenido(S2, "Paso 3: medir el centro y seguirlas", "computadora");
   videosEnFila(s, [
-    ["7_centro", "Centro y radio", "Alrededor de cada detección se busca el centro de simetría radial (la cruz): todos los píxeles aportan y sale mucho mejor que un píxel. Con el centro medido, el radio es hasta dónde llega el anillo oscuro (el círculo)."],
+    ["7_centro", "Centro y radio", "El centro se calcula con el gradiente de brillo: en cada punto del anillo el brillo cambia en una dirección (las líneas), y todas se cruzan en el centro (la cruz). El radio es la distancia al centro donde el brillo cambia más rápido: el borde (el círculo). Cada cuadradito es un píxel: 94.6 nm."],
     ["8_trayectorias", "Trayectorias", "Las detecciones de cuadros seguidos se enlazan, eligiendo la asignación que hace mínima la distancia total. Si dos partículas se tocan, esos cuadros no se usan."],
-  ], 5.3);
-  s.addNotes(NOTA_ANALISIS + "\nCentro de simetría radial: el punto que mejor alinea todos los gradientes de intensidad (Parthasarathy, Nature Methods, 2012). Se mide sobre la imagen de trabajo, no sobre el realce. \nEl radio se mide DESPUÉS del centro y no hace falta para seguir a la partícula: codigo/medir_radios.py toma el perfil radial alrededor del centro ya medido (mediana de 30 cuadros por partícula) y busca la distancia a la que el anillo oscuro vuelve a la mitad de su profundidad (datos/BROWNIANO 2/radios.csv). Se usa para clasificar las partículas por tamaño.\nLos cuadros marcados como colisión no entran en ningún análisis.");
+  ], 4.9);
+  s.addNotes(NOTA_ANALISIS + "\nCentro de simetría radial: el punto que mejor alinea todos los gradientes de intensidad (Parthasarathy, Nature Methods, 2012); usa todos los píxeles del recorte, pesados por el gradiente, y por eso sale mucho mejor que un píxel. Se mide sobre la imagen de trabajo, no sobre el realce. En el video se dibujan doce de esas direcciones, tomadas sobre el borde. \nEl radio se mide DESPUÉS del centro y no hace falta para seguir a la partícula: codigo/medir_radios.py toma el perfil radial alrededor del centro ya medido (mediana de 30 cuadros por partícula) y busca la distancia a la que el anillo oscuro, yendo hacia afuera, vuelve a la mitad de su profundidad (datos/BROWNIANO 2/radios.csv): es el borde exterior, prácticamente donde el brillo cambia más rápido. REVISAR la frase de la diapositiva («donde el brillo cambia más rápido») contra esa definición. Se usa para clasificar las partículas por tamaño.\nLos cuadros marcados como colisión no entran en ningún análisis.");
 }
 {
   const s = contenido(S2, "El centro se mide con decenas de nanómetros de error", "computadora");
@@ -314,14 +314,14 @@ seccion(S3, "Movimiento browniano", "Sin láser, la partícula camina al azar.",
   .addNotes("Vista: el pizarrón, con la física de la charla en tiza.");
 {
   const s = contenido(S3, "Sin láser, la partícula camina al azar", "pizarron");
-  const g = figura(s, "1 - movimiento browniano/trayectorias_libres.png", { x: MX, y: Y0 - 0.1, w: 6.2, h: 5.1 }, "Trayectorias de doce microesferas libres, cada una en su casilla",
+  const g = figura(s, "1 - movimiento browniano/trayectorias_libres.png", { x: MX, y: Y0 - 0.1, w: 6.2, h: 4.75 }, "Trayectorias de seis microesferas libres, cada una en su casilla y de un color",
     "");
   const x = MX + g.w + 0.6, w = W - MX - x;
   principal(s, "El líquido la empuja todo el tiempo y en todas las direcciones. Cada paso es independiente del anterior.", x, Y0, w, 1.0);
-  secundario(s, "Doce microesferas libres durante unos 5 s, a la misma escala y sin la deriva del líquido. El punto negro es dónde empezó cada una.", x, Y0 + 1.15, w, 0.9);
+  secundario(s, "Seis microesferas libres durante unos 5 s, a la misma escala y sin la deriva del líquido. El punto negro es dónde empezó cada una.", x, Y0 + 1.15, w, 0.9);
   ecuacion(s, ["⟨Δr²(τ)⟩ = 4 D τ"], x, Y0 + 2.35, w, 28);
   secundario(s, "El desplazamiento cuadrático medio crece en línea recta con el retardo τ. La pendiente da el coeficiente de difusión D.", x, Y0 + 3.1, w, 1.0);
-  s.addNotes("Figura: presentación/armado/figuras_presentacion.py, trayectorias_libres. Doce partículas libres de tamaño nominal: las seis trayectorias más largas de BROWNIANO 2 y las seis más largas de LASER 5 (lejos del láser), las dos del 12/11. De cada una, el primer tramo de 60 cuadros seguidos (6 s en BROWNIANO 2, 4.6 s en LASER 5), sin su deriva (una recta ajustada a toda su trayectoria). Cada casilla mide 2.2 µm.");
+  s.addNotes("Figura: presentación/armado/figuras_presentacion.py, trayectorias_libres. Seis partículas libres de tamaño nominal: las tres trayectorias más largas de BROWNIANO 2 (arriba) y las tres más largas de LASER 5 (abajo, lejos del láser), las dos del 12/11. El color no significa nada: es para distinguirlas. De cada una, el primer tramo de 60 cuadros seguidos (6 s en BROWNIANO 2, 4.6 s en LASER 5), sin su deriva (una recta ajustada a toda su trayectoria). Cada casilla mide 2.2 µm.");
 }
 {
   const s = contenido(S3, "El desplazamiento cuadrático medio crece en línea recta", "pizarron");
