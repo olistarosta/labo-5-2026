@@ -58,7 +58,7 @@ usan Sitka, que solo está en Windows; las figuras no dependen de ella.
   sin leyenda o rótulo.
 - Más de cuatro series no entran en una figura: se separa en dos.
 - Hay dos colores más, violeta `#7A5BA6` y turquesa `#2E9BB0`, **solo de adorno**: para cuando el color no
-  identifica nada (trayectorias sueltas, cada una en su casilla). No se usan como quinta y sexta serie.
+  identifica nada (las trayectorias de la animación). No se usan como quinta y sexta serie.
 - El rojo no es un color de serie. En toda la presentación el rojo es el láser.
 
 ## Marcas
@@ -76,7 +76,7 @@ E.guardar(fig, "1 - movimiento browniano/msd_promedio")        # .png y .svg en 
 - Barras de error finas, sin topes.
 - Nubes de muchos puntos (una medición por cuadro, cada partícula): marcadores chicos, sin borde.
 - Una serie en el tiempo o una trayectoria sí se dibuja con línea.
-- Varias trayectorias no se superponen desde un mismo origen (queda un ovillo): cada una va en su casilla y de un color, todas a la misma escala, con una barra de escala en lugar de ejes.
+- Varias trayectorias desde un mismo origen quedan un ovillo en una figura quieta: van como animación (`armado/caminata_al_azar.py`), cada una de un color.
 - Barras de histograma angostas, con aire entre una y otra.
 
 ## Las figuras que hay
@@ -84,7 +84,8 @@ E.guardar(fig, "1 - movimiento browniano/msd_promedio")        # .png y .svg en 
 | Figura | Tabla de la que sale |
 |---|---|
 | `quieta_en_el_tiempo` | `resolucion_quietas.csv` y las trayectorias de BARRIDO 1 |
-| `trayectorias_libres` | `todas_particulas.csv` y las trayectorias de BROWNIANO 2 y LASER 5 (seis partículas libres nominales, 60 cuadros de cada una, sin su deriva, cada una en su casilla y de un color) |
+| `con_y_sin_deriva` | trayectorias de BROWNIANO 2 (la partícula 8, 60 s, como se mide y sin su deriva) |
+| `msd_libre_y_atrapada` | teoría, con los valores medidos de `todas_D_por_clase.csv` y `fuerza_en_pN.csv` |
 | `msd_promedio` | `todas_msd_promedio.csv` |
 | `histograma_pasos` | `todas_histograma_pasos.csv` |
 | `D_vs_radio` | `todas_particulas.csv`, `todas_D_vs_radio_franjas.csv`, `todas_D_vs_radio_ajustes.csv` |

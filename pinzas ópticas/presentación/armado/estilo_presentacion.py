@@ -25,7 +25,7 @@ ROJO = "#D83A2B"           # reservado: solo lo que es el láser o la trampa
 AZUL, OCRE, VERDE, ROSA = "#1D5E94", "#C27A12", "#3F9A6A", "#D9779F"
 SERIES = (AZUL, OCRE, VERDE, ROSA)
 MARCAS = ("o", "D", "s", "^")          # cada serie, además de su color, su marcador
-# dos colores más, SOLO de adorno: cuando el color no identifica nada (trayectorias sueltas, cada una en su casilla)
+# dos colores más, SOLO de adorno: cuando el color no identifica nada (las trayectorias de la animación)
 VIOLETA, TURQUESA = "#7A5BA6", "#2E9BB0"
 
 # --- marcas
