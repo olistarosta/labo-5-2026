@@ -32,17 +32,26 @@ from pinzas_datos import CATALOGO, DATOS, ESCALA_UM, cargar, patadas, atrapada, 
 SALTO_MAX_PX = 50.0          # lo más que puede moverse la partícula seguida de un cuadro al siguiente
 ANCLA_PX = 8.0               # una detección a menos de esto del equilibrio y con mancha roja ES la atrapada
 LEJOS_PX = 110.0             # si se aleja más que esto del equilibrio, se deja de seguir
+SALTO_ATRAS_PX = 25.0        # salto máximo al seguir hacia atrás (≈ 2.4 µm por cuadro): la vuelta es más lenta que la patada,
+                             # y un salto más chico evita pasarse a otra partícula cercana
+HUECO_MAX = 2                # cuadros seguidos sin detección que se saltean al seguir hacia atrás (y que se aceptan al alargar la ventana)
+DESPUES_MAX = 60             # cuadros después de la patada hasta los que se alarga la ventana si la partícula tarda en volver
 ROJO_MIN = 0.3
 
 
-def seguir(nombre, tabla=None, detecciones='trampa_detecciones.csv'):
+def seguir(nombre, tabla=None, detecciones='trampa_detecciones.csv', hacia_atras=True):
     """La partícula atrapada cuadro a cuadro, usando las detecciones sin enlazar de la ventana de la
     trampa (trampa_detecciones.csv). Regla:
       1. si hay una detección a menos de ANCLA_PX del equilibrio y hay mancha roja, es la atrapada;
       2. si no, se sigue a la que venía (la más cercana a su posición anterior, a menos de SALTO_MAX_PX);
-      3. si no hay ninguna, o se alejó más de LEJOS_PX, se la da por perdida.
+      3. si no hay ninguna, o se alejó más de LEJOS_PX, se la da por perdida;
+      4. (hacia_atras) una vez perdida, solo se la vuelve a tomar cuando está anclada otra vez; desde ese
+         cuadro se la sigue HACIA ATRÁS (la más cercana, a menos de SALTO_ATRAS_PX por cuadro) para recuperar
+         la vuelta: si en un par de cuadros de la patada no se la detectó, sin esto se pierde toda la vuelta.
+         Se saltean hasta HUECO_MAX cuadros seguidos sin detección (con un salto permitido proporcional).
     Devuelve una fila por cuadro: cuadro, t_s, x_um, y_um (respecto del equilibrio), z,
-    estado ('anclada' = regla 1, 'seguida' = regla 2, '' = no hay), rojo, plat_dx_um, plat_dy_um, plat_corr."""
+    estado ('anclada' = regla 1, 'seguida' = regla 2, 'seguida_atras' = regla 4, '' = no hay), rojo,
+    plat_dx_um, plat_dy_um, plat_corr."""
     d = cargar(nombre)
     a = atrapada(nombre) if tabla is None else tabla
     x0, y0 = float(a.x0_px.iloc[0]), float(a.y0_px.iloc[0])
@@ -73,6 +82,28 @@ def seguir(nombre, tabla=None, detecciones='trampa_detecciones.csv'):
             continue
         x[c], y[c], z[c], estado[c] = cand[k, 0], cand[k, 1], cand[k, 2], 'seguida'
         prev = (cand[k, 0], cand[k, 1])
+    if hacia_atras:
+        for c in range(n - 1, 0, -1):
+            if not (estado[c] and not estado[c - 1]):        # c tiene partícula y el anterior no: seguir hacia atrás
+                continue
+            prev, j, faltan = (x[c], y[c]), c - 1, 0
+            while j >= 0 and not estado[j]:
+                cand = por_cuadro.get(j)
+                k = None
+                if cand is not None:
+                    rp = np.hypot(cand[:, 0] - prev[0], cand[:, 1] - prev[1])
+                    k = int(np.argmin(rp))
+                    if rp[k] > SALTO_ATRAS_PX * (faltan + 1) or np.hypot(cand[k, 0] - x0, cand[k, 1] - y0) > LEJOS_PX:
+                        k = None
+                if k is None:                                   # no está en este cuadro: saltearlo, hasta HUECO_MAX seguidos
+                    faltan += 1
+                    if faltan > HUECO_MAX:
+                        break
+                    j -= 1
+                    continue
+                x[j], y[j], z[j], estado[j] = cand[k, 0], cand[k, 1], cand[k, 2], 'seguida_atras'
+                prev, faltan = (cand[k, 0], cand[k, 1]), 0
+                j -= 1
     out = pd.DataFrame(dict(cuadro=np.arange(n), t_s=a.t_s.values, x_um=(x - x0) * ESCALA_UM, y_um=(y - y0) * ESCALA_UM,
                             z=z, estado=estado, rojo=rojo))
     for c in ('plat_dx_um', 'plat_dy_um', 'plat_corr'):
@@ -80,9 +111,23 @@ def seguir(nombre, tabla=None, detecciones='trampa_detecciones.csv'):
     return out
 
 
-def intervalos(nombre, antes=3, despues=15, seguida=None, tabla_patadas=None):
+def _hueco_mas_largo(v):
+    """Cantidad máxima de NaN seguidos en v."""
+    largo = mayor = 0
+    for falta in ~np.isfinite(v):
+        largo = largo + 1 if falta else 0
+        mayor = max(mayor, largo)
+    return mayor
+
+
+def intervalos(nombre, antes=3, despues=15, seguida=None, tabla_patadas=None, despues_max=DESPUES_MAX):
     """Una fila por par de cuadros consecutivos (i, i+1) alrededor de cada patada confiable que
-    empezó con una partícula atrapada.
+    empezó con una partícula atrapada: desde `antes` cuadros antes hasta `despues` cuadros después.
+    Si la partícula tarda más que eso en volver a estar anclada (se alejó mucho y vuelve despacio por
+    la cola del pozo), la ventana se alarga hasta 3 cuadros después de que se ancla, con un tope de
+    `despues_max` cuadros, siempre que se la haya seguido desde el fin de la patada sin cortes de más de
+    HUECO_MAX cuadros (así no se alarga si se escapó y la que se ancla después es otra). Solo cambia las
+    patadas de vuelta lenta.
 
     Columnas
       grabacion, patada (n de patadas.csv), cuadro (i), t_s, dt_s (tiempo entre los dos cuadros)
@@ -94,7 +139,7 @@ def intervalos(nombre, antes=3, despues=15, seguida=None, tabla_patadas=None):
       u_par_um_s        (Δxi − corrimiento) / dt: fuerza de la trampa / γ a lo largo (ver arriba)
       u_perp_um_s       ídem perpendicular
       fase              'antes', 'durante' (la platina se mueve) o 'despues'
-      estado_ini, estado_fin   'anclada' o 'seguida' en cada extremo
+      estado_ini, estado_fin   'anclada', 'seguida' o 'seguida_atras' en cada extremo
     """
     s = seguir(nombre) if seguida is None else seguida
     p = patadas(nombre) if tabla_patadas is None else tabla_patadas
@@ -105,7 +150,12 @@ def intervalos(nombre, antes=3, despues=15, seguida=None, tabla_patadas=None):
             continue
         norma = np.hypot(r.dx_um, r.dy_um)
         ex, ey = r.dx_um / norma, r.dy_um / norma
-        for i in range(max(r.cuadro_ini - 1 - antes, 0), min(r.cuadro_fin + despues, len(s) - 1)):
+        fin = r.cuadro_fin + despues
+        tramo = s.iloc[r.cuadro_fin:min(r.cuadro_fin + despues_max, len(s))]
+        anc = np.flatnonzero((tramo.estado == 'anclada').values)
+        if len(anc) and r.cuadro_fin + anc[0] + 3 > fin and _hueco_mas_largo(tramo.x_um.values[:anc[0] + 1]) <= HUECO_MAX:
+            fin = r.cuadro_fin + anc[0] + 3
+        for i in range(max(r.cuadro_ini - 1 - antes, 0), min(fin, len(s) - 1)):
             a, b = s.iloc[i], s.iloc[i + 1]
             if not (np.isfinite(a.x_um) and np.isfinite(b.x_um)):
                 continue
@@ -124,7 +174,9 @@ def intervalos(nombre, antes=3, despues=15, seguida=None, tabla_patadas=None):
 def resumen_patadas(nombre, seguida=None, tabla_patadas=None):
     """patadas.csv con lo que hizo la partícula, medido con el seguimiento de la ventana de la trampa:
       xi_max_um         mayor apartamiento a lo largo de la patada, durante ella y hasta 1 s después
-      volvio            ¿está de nuevo anclada entre 1 y 3 s después?
+      volvio            ¿está de nuevo anclada entre 1 y 3 s después? O, si vuelve despacio (desde ~5 µm tarda
+                        3 a 6 s), ¿se ancla antes de DESPUES_MAX cuadros, seguida sin cortes largos desde el fin
+                        de la patada, y se queda anclada? Sin esto, las vueltas lentas quedaban como escapes.
       t_vuelta_s        cuánto tardó en volver a estar anclada desde el fin de la patada (NaN si no volvió)
       resultado         'no se aparto' (xi_max < 0.3 µm), 'se aparto y volvio', 'escapo', o
                         'sin particula' (no había ninguna atrapada antes)"""
@@ -139,11 +191,20 @@ def resumen_patadas(nombre, seguida=None, tabla_patadas=None):
         w = s.iloc[max(r.cuadro_ini - 1, 0):r.cuadro_fin + f1]
         xi = (w.x_um * ex + w.y_um * ey).dropna()
         xm = float(xi.loc[xi.abs().idxmax()]) if len(xi) else np.nan
+        # volvió (regla de siempre): anclada la mayor parte del tiempo entre 1 y 3 s después
         post = s.iloc[r.cuadro_fin + f1:r.cuadro_fin + 3 * f1]
         v = bool(len(post) and (post.estado == 'anclada').mean() > 0.5)
-        desp = s.iloc[r.cuadro_fin + 1:r.cuadro_fin + 3 * f1]
-        anc = desp.index[(desp.estado == 'anclada').values]
-        tv = (anc[0] - r.cuadro_fin) * dt if v and len(anc) else np.nan
+        desp = s.iloc[r.cuadro_fin + 1:r.cuadro_fin + 1 + DESPUES_MAX + f1]
+        est, xs = desp.estado.values, desp.x_um.values
+        anc = np.flatnonzero(est == 'anclada')
+        tv = (anc[0] + 1) * dt if v and len(anc) else np.nan
+        if not v:
+            # o vuelta lenta: se ancla después de más de 1 s y antes de DESPUES_MAX cuadros, seguida desde el fin de la
+            # patada sin cortes de más de HUECO_MAX cuadros (si no, la que se ancla puede ser otra), y se queda anclada
+            for j in np.flatnonzero(est[:DESPUES_MAX] == 'anclada'):
+                if j + 1 >= f1 and (est[j:j + f1] == 'anclada').mean() > 0.5 and _hueco_mas_largo(xs[:j + 1]) <= HUECO_MAX:
+                    v, tv = True, (j + 1) * dt
+                    break
         xi_max.append(xm), volvio.append(v), t_vuelta.append(tv)
         res.append('sin particula' if not r.antes else ('escapo' if not v else
                                                         ('no se aparto' if abs(xm) < 0.3 else 'se aparto y volvio')))

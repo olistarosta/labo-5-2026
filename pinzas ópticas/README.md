@@ -7,7 +7,7 @@ Análisis de la práctica de pinzas ópticas (grabaciones del 12/11 y del 19/11/
 | Carpeta | Objetivo | Resultado principal |
 |---|---|---|
 | `1 - movimiento browniano/` | caracterizar el movimiento browniano de las partículas libres | es browniano; 254 partículas libres de 14 grabaciones: $D$ = 0.08 a 0.09 µm²/s las de tamaño nominal y 0.26 las chicas |
-| `2 - potencial con patadas/` | caracterizar el potencial de la trampa moviendo la platina de golpe | pozo gaussiano de 1.14 µm de ancho; rigidez 1.9 ± 0.2 pN/µm; fuerza máxima 1.3 pN |
+| `2 - potencial con patadas/` | caracterizar el potencial de la trampa moviendo la platina de golpe | pozo gaussiano de 1.18 µm de ancho hasta ~3 µm, con una cola débil hasta ~5.5 µm; rigidez 1.8 ± 0.2 pN/µm; fuerza máxima 1.3 pN |
 | `3 - potencial con barrido de potencias/` | caracterizar el potencial con el temblor térmico de la partícula, bajando la potencia | la rigidez es proporcional a la potencia real: 0.23 pN/µm por mW (19/11) |
 | `0 - calibración y precisión/` | lo que usan los tres: escala, lista de grabaciones, precisión de la medición | 94.61 nm/px; el centro se mide con 16 a 35 nm de error |
 
@@ -46,6 +46,11 @@ pinzas ópticas/
 | Grabación importada (apunta a los TIFF, no los copia) | `C:\datos_pinzas\IMPORTADAS\` |
 
 **Dónde escribe cada notebook.** Lo decide `codigo/carpetas.py`: `figuras("patadas")` y `resultados("patadas")` son las carpetas del objetivo 2, y así con `"browniano"`, `"potencia"` y `"comun"`.
+
+## La muestra
+
+- **Partículas:** esferas de **látex** (poliestireno, densidad ≈ 1.05 g/cm³), 3 µm de diámetro nominal (R = 1.5 µm). Dato confirmado el 30/11.
+- **Fluido:** agua con glicerina (ver la pregunta 2 de abajo).
 
 ## Preguntas abiertas
 
