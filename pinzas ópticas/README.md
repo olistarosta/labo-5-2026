@@ -51,6 +51,7 @@ Se grabaron 11 videos (`C:\datos_pinzas\GRABACIONES\`, 133 GB; `datos/catalogo.c
 | `PINZAS 2 - platina y patadas` | cuánto se movió de verdad la platina en cada patada, contra lo anotado en el cuaderno | `DUDAS pinzas.md` |
 | `PINZAS 3 - fuerza y pozo por arrastre` | fuerza de la trampa contra posición, forma del pozo, tiempo de relajación, cuándo se escapa, y el paso a pN | `DUDAS pinzas.md` |
 | `PINZAS 4 - barrido de potencia` | rigidez y frecuencia de la trampa contra la potencia, con el movimiento térmico de la partícula quieta | `DUDAS potencia.md` |
+| `PINZAS 5 - verosimilitud de la trayectoria` | probabilidad de cada paso y de cada trayectoria del barrido de potencia con el browniano en el pozo de Boltzmann y con el browniano libre; rigidez y exposición por máxima verosimilitud | — |
 
 `BROWNIANO 1` y `GROS BROWNIANO` son los primeros análisis, de una grabación cada uno; `BROWNIANO comparación` los incluye y los supera.
 
@@ -258,6 +259,7 @@ Con los CSV, en VS Code. Necesita numpy, pandas y matplotlib en el Python que us
 | `PINZAS 1` a `PINZAS 4` | la pinza prendida: ver «La práctica del 12/11/2026» más arriba |
 | `pinzas_datos.py` | catálogo de las grabaciones con láser y tablas por cuadro: `atrapada` (la partícula en la trampa), `patadas` (movimientos de la platina), `emparejar_cuaderno` |
 | `pinzas_fuerza.py` | `seguir` (la partícula atrapada también cuando se aparta), `intervalos` (fuerza de la trampa / γ entre cuadros), `ajustar_pozo` (pozo gaussiano integrando el movimiento), `resumen_patadas` |
+| `verosimilitud.py` | funciones de `PINZAS 5`: pozo de Boltzmann del histograma, densidad de cada paso con Ornstein–Uhlenbeck y con browniano libre, cociente de verosimilitudes de la trayectoria; máxima verosimilitud exacta de la serie medida (exposición + ruido), `ajustar_mv` |
 | `potencia.py` | funciones del barrido de potencia (`PINZAS 4`): relee los TIFF alrededor del láser (rojo y posición con el láser corregido), ruido de localización por plantilla, Ornstein–Uhlenbeck sintético, estimadores de rigidez por tramo, exposición por estirado |
 | `laser_csv.py`, `trampa_roi.py` | leen los TIFF directo (solo la zona del láser): mancha roja por cuadro y detecciones sin enlazar alrededor de la trampa |
 | `medir_radios.py` | radio aparente de cada partícula seguida, por perfil radial sobre el video. Se corre con el Python de TD: `python.exe analisis/medir_radios.py "datos/<grabación>" [--largo_min 200]`. Para la partícula ATRAPADA no sirve tal cual (toma el punto oscuro del centro): ver `DUDAS pinzas.md`, punto I |
