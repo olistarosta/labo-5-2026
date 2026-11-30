@@ -1,0 +1,5 @@
+caso,kappa_mediana,kappa_dispersion,tau_mediana,tau_dispersion,pull_kappa_sd,kappa_gamma_fijo_mediana,kappa_gamma_fijo_dispersion,pull_kappa_gamma_fijo_sd
+30 mW,0.9424,0.1723,0.9889,0.322,0.893,0.9935,0.08196,0.9282
+15 mW,0.9742,0.1337,0.9948,0.1728,1.303,1.001,0.1394,1.308
+7 mW,1.006,0.2021,1.014,0.2288,1.06,1.006,0.1978,1.04
+7 mW con deriva,1.009,0.1693,0.9495,0.1771,0.9309,1.012,0.1742,0.9269

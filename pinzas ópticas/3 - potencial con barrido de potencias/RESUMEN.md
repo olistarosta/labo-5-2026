@@ -8,6 +8,7 @@ Con la partícula atrapada y la platina quieta, se baja la potencia del láser p
 |---|---|
 | `los ocho barridos con la potencia calibrada.ipynb` | **el resultado**: la rigidez contra la potencia real, con los ocho barridos (12/11 y 19/11) |
 | `barrido de potencias.ipynb` | **el método**, con los dos primeros barridos: cómo se mide la posición con el láser encima, el error de medición, las correcciones, la forma del pozo. Sus «mW» son los del display |
+| `verosimilitud de la trayectoria.ipynb` | con los dos primeros barridos: probabilidad de cada paso y de la trayectoria con el browniano en el pozo de Boltzmann y con el browniano libre; rigidez y exposición por máxima verosimilitud. Figuras en `figuras/verosimilitud/` (PDF y PNG) |
 | `figuras/ocho barridos/` y `figuras/método/` | las figuras de cada notebook, en SVG |
 | `resultados/` | tablas: `ocho_*.csv` (resultado) y `potencia_*.csv` (método); `LEEME.txt` explica las columnas |
 | `DUDAS.md` | preguntas para responder y decisiones que se tomaron |

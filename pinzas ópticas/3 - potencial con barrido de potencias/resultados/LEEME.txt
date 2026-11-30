@@ -137,3 +137,28 @@ ocho_ajustes.csv            RECTAS DE RIGIDEZ CONTRA POTENCIA, por grupo de barr
   recta_libre_*             la misma recta sin obligarla a pasar por el origen (ordenada, pendiente, chi2, gl)
 
 ocho_potencial_BARRIDO_POTENCIAS_8_x.csv   los puntos de la figura del potencial (U en kT contra x en µm)
+
+
+================================================================================================
+VEROSIMILITUD DE LA TRAYECTORIA (LASER 5 y BARRIDO POTENCIAS 2)
+verosimilitud_*.csv  los escribe «verosimilitud de la trayectoria.ipynb»
+  (funciones en codigo/verosimilitud.py). Mismos tramos y posición (xc, yc, sin la parábola).
+  Pozo: parábola ajustada a U(x) = -kT ln P(x) del histograma (kappa_B APARENTE, sin correcciones).
+  Paso en el pozo: N(x0 + (x_n - x0) a, (kT/kappa_B)(1 - a²)), a = exp(-dt/tau_c), tau_c = gamma/kappa_B.
+  Paso libre: N(x_n, 2 D dt), D = kT/gamma (gamma de la partícula suelta). ln p = densidad [1/µm].
+verosimilitud_tramos.csv    una fila por grabación, escalón y eje: kappa_B, x0_um, tau_c_s, D_um2_s,
+  D_ajustado_um2_s (el D que más favorece al libre), lnL_pozo, lnL_libre, lnL_libre_D_ajustado,
+  Lambda = lnL_pozo - lnL_libre, Lambda_D_ajustado, log10_cociente, Lambda_por_paso (+ err, bootstrap
+  por bloques), Lambda_por_paso_esperado (si el pozo es el modelo verdadero), frac_pasos_pozo,
+  var_z_pozo, var_z_libre (varianza de los pasos normalizados), rho1_z_pozo
+verosimilitud_pasos.csv     una fila por paso: t_s, dt_s, x_ini_um, x_fin_um, media_pozo_um, sd_pozo_um,
+  sd_libre_um, ln_p_pozo, ln_p_libre, z_pozo, z_libre
+verosimilitud_rigidez.csv   máxima verosimilitud (REML) de la serie MEDIDA (OU promediado en W + ruido
+  de la plantilla, parábola de deriva como efecto fijo), una fila por grabación, escalón, eje y W_rel
+  (W = W_rel·dt): kappa, err_kappa, tau_c_s, err_tau_c_s, gamma_1e8 (= κ τ_c), err_gamma_1e8, lnL,
+  en_borde (τ_c en el límite del ajuste); kappa_gamma_fijo, err_kappa_gamma_fijo, lnL_gamma_fijo
+  (con γ fijo en el de la partícula suelta)
+verosimilitud_exposicion.csv   ln L con γ fijo sumada sobre los tramos de cada grabación contra
+  W_rel (0 a 1), variante: central, γ ± 1σ, ruido ± 20 %
+verosimilitud_validacion.csv   sintéticos: mediana y dispersión de κ/κ_verdadero y τ_c/τ_verdadero,
+  desvío del pull (κ − κ_v)/err_κ, con κ y τ libres y con γ fijo
