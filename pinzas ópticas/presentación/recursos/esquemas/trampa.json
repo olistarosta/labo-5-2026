@@ -1,0 +1,54 @@
+{
+ "ancho": 100,
+ "alto": 46,
+ "rotulos": [
+  {
+   "x": 0.242,
+   "y": 0.0348,
+   "texto": "láser",
+   "donde": "derecha",
+   "color": "rojo"
+  },
+  {
+   "x": 0.287,
+   "y": 0.4065,
+   "texto": "fuerza de gradiente",
+   "donde": "arriba"
+  },
+  {
+   "x": 0.294,
+   "y": 0.6913,
+   "texto": "fuerza de dispersión",
+   "donde": "derecha",
+   "color": "gris"
+  },
+  {
+   "x": 0.188,
+   "y": 0.5,
+   "texto": "foco",
+   "donde": "izquierda",
+   "color": "gris"
+  },
+  {
+   "x": 0.9906,
+   "y": 0.8826,
+   "texto": "posición x",
+   "donde": "izquierda_de",
+   "color": "gris"
+  },
+  {
+   "x": 0.4494,
+   "y": 0.1391,
+   "texto": "energía potencial U(x)",
+   "donde": "derecha",
+   "color": "gris"
+  },
+  {
+   "x": 0.8635,
+   "y": 0.6365,
+   "texto": "cerca del centro,\nuna parábola",
+   "donde": "derecha",
+   "color": "rojo"
+  }
+ ]
+}

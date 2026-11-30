@@ -20,6 +20,10 @@ marcas, los ejes, la leyenda y lo que no va en la figura tal como están ahí.
   figura: van en el pie de figura o en el texto.
 - Excepción: los esquemas del montaje de muones (`fig_modulo.py`,
   `fig_disposiciones.py`) usan su propio estilo (`iso.py`), no esta guía.
+- Excepción: las figuras de la presentación de pinzas ópticas
+  (`pinzas ópticas/presentación/`) siguen su propia guía,
+  `pinzas ópticas/presentación/ESTILO_FIGURAS.md`, para verse como parte de
+  las diapositivas.
 
 Si una figura necesita algo que la guía no cubre, seguí el criterio del ejemplo
 de referencia y avisá qué decisión tomaste.

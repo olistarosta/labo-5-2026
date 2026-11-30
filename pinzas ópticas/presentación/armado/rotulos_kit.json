@@ -1,0 +1,35 @@
+{
+ "_": "Rótulos sobre los renders nítidos. Cada uno: [texto, x e y del ancla del texto, x e y del punto señalado (pulgadas, diapositiva de 13.333 × 7.5), 'der' o 'izq': de qué lado del ancla queda el texto]. Si se cambia una vista en laboratorio_blender.py hay que volver a ubicarlos.",
+ "kit": [
+  ["Cámara", 6.9, 0.95, 5.75, 1.05, "der"],
+  ["Brazo del láser, por ahora apagado", 9.3, 3.55, 8.4, 4.45, "der"],
+  ["Controladores de los motores", 9.55, 6.5, 8.75, 6.45, "der"],
+  ["Objetivo 63×", 3.9, 3.5, 5.25, 3.8, "izq"],
+  ["Muestra, sobre la platina", 3.3, 4.15, 4.7, 4.02, "izq"],
+  ["Motores de la platina: X e Y", 3.0, 4.85, 3.72, 4.55, "izq"],
+  ["LED blanco, ilumina desde abajo", 3.3, 6.5, 5.3, 4.75, "izq"]
+ ],
+ "preparacion": [
+  ["Sonicador", 1.75, 2.4, 2.1, 1.76, "izq"],
+  ["Portaobjetos en el baño", 5.85, 1.2, 4.75, 1.72, "der"],
+  ["Muestras, ya preparadas", 9.4, 3.6, 9.0, 3.85, "der"],
+  ["Portaobjetos y cubreobjetos limpios", 4.6, 5.3, 4.0, 5.95, "der"],
+  ["Micropipeta", 8.3, 7.0, 7.6, 6.5, "der"]
+ ],
+ "muestra": [
+  ["Objetivo 63×, a 0.3 mm", 4.6, 2.6, 5.3, 1.9, "izq"],
+  ["Cubreobjetos, con la gota debajo", 8.6, 4.6, 6.6, 3.55, "der"],
+  ["Portaobjetos", 4.45, 4.85, 4.3, 3.85, "izq"],
+  ["LED blanco con difusor", 8.6, 5.6, 7.15, 5.25, "der"],
+  ["Brazo de la platina", 1.2, 6.3, 1.6, 5.0, "der"]
+ ],
+ "radiografia": [
+  ["Cámara, con un filtro que corta el láser", 4.5, 2.3, 4.98, 1.6, "izq"],
+  ["Dicroico: refleja el rojo, deja pasar la imagen", 4.6, 3.2, 5.42, 3.78, "izq"],
+  ["Objetivo: concentra el láser en la muestra", 4.4, 4.25, 5.4, 4.95, "izq"],
+  ["Dos espejos: lo suben", 7.75, 3.05, 7.2, 3.6, "der"],
+  ["Lente de 100 mm: lo colima, ×5 de ancho", 9.2, 3.45, 9.2, 4.92, "der"],
+  ["Diodo láser: sale fino", 12.95, 4.2, 12.45, 4.95, "izq"],
+  ["Lente de 20 mm: enfoca en un punto", 11.3, 6.1, 11.18, 5.45, "izq"]
+ ]
+}
