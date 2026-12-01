@@ -249,6 +249,15 @@ def esquema_pinza(ancho=8.2, alto=3.77):
     a1.imshow(I[:, c, :].T ** 0.5, extent=(-L, L, L, -L), cmap=luz, vmin=0, vmax=1, interpolation="bilinear", zorder=1)
     xs, a = 1.0, 1.5
     a1.add_patch(E.plt.Circle((xs, 0), a, fill=False, ec=E.TINTA, lw=1.4, zorder=3))
+    # polarización: carga de superficie σ = P·n ∝ cos θ (P a lo largo del campo, en x); más signos donde |cos θ| es mayor
+    for th in np.radians(np.arange(0, 360, 20)):
+        cth = np.cos(th)
+        if abs(cth) < 0.3:
+            continue
+        a1.text(xs + (a + 0.22) * cth, (a + 0.22) * np.sin(th), "+" if cth > 0 else "−", ha="center", va="center",
+                color=E.TINTA, fontsize=8 + 4 * abs(cth), zorder=3)
+    a1.annotate("", xy=(0.75, -2.55), xytext=(-0.75, -2.55), arrowprops=dict(arrowstyle="<|-|>", color=E.ROJO, lw=1.2), zorder=4)
+    a1.text(0.95, -2.55, r"$\vec E$", color=E.ROJO, fontsize=12, va="center", zorder=4)
     a1.annotate("", xy=(0.05, 0), xytext=(xs, 0), arrowprops=dict(arrowstyle="-|>", color=E.TINTA, lw=1.6), zorder=4)
     a1.text((xs + 0.05) / 2, -0.25, "F", ha="center", va="bottom", color=E.TINTA, fontsize=12, style="italic", zorder=4)
     a1.annotate("", xy=(-2.6, -1.2), xytext=(-2.6, -3.2), arrowprops=dict(arrowstyle="-|>", color=E.ROJO, lw=1.4))
@@ -265,6 +274,28 @@ def esquema_pinza(ancho=8.2, alto=3.77):
     a2.set_xlabel(r"Posición de la esfera $x$ [µm]"); a2.set_ylabel(r"$U(x)\,/\,|U(0)|$")
     a2.legend(loc="lower right", title="Radio de la esfera", title_fontsize=11, alignment="left")
     E.guardar(fig, "esquema_pinza")
+
+
+FORMULAS = {   # para la diapositiva de la pinza: en Google Slides no hay fracciones verticales, van como imagen
+    "formula_potencial": r"$U(x) = -\,\dfrac{n_p^2 - n_m^2}{2\,n_m\,c}\int_{\mathrm{esfera}} I\;dV \;\approx\; \dfrac{1}{2}\,\kappa\,x^2$",
+    "formula_haz": r"$I(\rho, z) = \dfrac{2P}{\pi\, w(z)^2}\,\exp\!\left(-\dfrac{2\rho^2}{w(z)^2}\right),\qquad "
+                   r"w(z) = w_0\sqrt{1 + \left(\dfrac{z}{z_R}\right)^2},\qquad z_R = \dfrac{\pi\, n\, w_0^2}{\lambda}$",
+}
+
+
+def formulas(tamano=18):
+    """Cada fórmula de FORMULAS como imagen transparente, en tinta, del tamaño de letra con que va en la diapositiva."""
+    for nombre, f in FORMULAS.items():
+        ruta = os.path.join(E.SALIDA, nombre)
+        with E.plt.rc_context({"mathtext.fontset": "stix", "mathtext.default": "it"}):     # se lee al dibujar
+            fig = E.plt.figure(figsize=(10, 1))
+            fig.text(0, 0.5, f, fontsize=tamano, color=E.TINTA, va="center")
+            fig.savefig(ruta + ".png", dpi=300, transparent=True, bbox_inches="tight", pad_inches=0.03)
+            fig.savefig(ruta + ".svg", transparent=True, bbox_inches="tight", pad_inches=0.03)
+            E.plt.close(fig)
+        from PIL import Image
+        w, h = Image.open(ruta + ".png").size
+        print("escrita %s: %.2f x %.2f in" % (nombre, w / 300, h / 300))
 
 
 # ------------------------------------------------------------------------- objetivo 2: potencial con patadas
@@ -338,12 +369,12 @@ def pozo_de_potencial_patadas(ancho=7.3, alto=4.2):
 
 
 # el tamaño del hueco de cada una en el deck de Google Slides [pulgadas]
-TAMANOS = {"esquema_pinza": (8.20, 3.77), "simulacion_trampa": (7.00, 4.20),
+TAMANOS = {"esquema_pinza": (8.20, 3.55), "simulacion_trampa": (7.00, 4.20),
            "posiciones_barrido_potencias": (5.37, 3.00), "pasos_barrido_potencias": (5.37, 3.00),
            "potencial_barrido_potencias": (5.37, 3.00), "rigidez_potencia_barrido_8": (5.37, 3.00),
            "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
 
-FIGURAS = [esquema_pinza, simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
+FIGURAS = [formulas, esquema_pinza, simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
            pozo_de_potencial_patadas]
 
 if __name__ == "__main__":
@@ -351,4 +382,4 @@ if __name__ == "__main__":
     pedidas = sys.argv[1:]
     for hacer in FIGURAS:
         if not pedidas or hacer.__name__ in pedidas:
-            hacer(*TAMANOS[hacer.__name__])
+            hacer(*TAMANOS.get(hacer.__name__, ()))
