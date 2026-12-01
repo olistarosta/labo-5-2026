@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="468.18pt" height="56.16pt" viewBox="0 0 468.18 56.16" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T20:56:23.572273</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 56.16 
+L 468.18 56.16 
+L 468.18 0 
+L 0 0 
+L 0 56.16 
+z
+" style="fill: none"/>
+  </g>
+  <g id="text_1">
+   <!-- $\approx\; -\,U_0\sqrt{1 - \dfrac{x^2}{a^2}} \;\approx\; -\,U_0 + \dfrac{1}{2}\,\kappa\,x^2,\qquad \kappa = \dfrac{U_0}{a^2}\qquad (w_0 \ll a)$ -->
+   <g style="fill: #1c222b" transform="translate(2.16 38.34)">
+    <text>
+     <tspan x="3.6" y="-0.921188" style="font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">≈</tspan>
+     <tspan x="145.61696" y="-0.921188" style="font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">≈</tspan>
+     <tspan x="428.304031" y="-0.921188" style="font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">≪</tspan>
+     <tspan x="28.129966" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">−</tspan>
+     <tspan x="46.879943" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">U</tspan>
+     <tspan x="86.939287" y="-0.474688" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">1</tspan>
+     <tspan x="99.539226" y="-0.474688" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">−</tspan>
+     <tspan x="116.414144" y="14.917125" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">a</tspan>
+     <tspan x="117.414144" y="-13.920687" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">x</tspan>
+     <tspan x="170.146926" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">−</tspan>
+     <tspan x="188.896903" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">U</tspan>
+     <tspan x="212.602787" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">+</tspan>
+     <tspan x="229.477704" y="-14.367188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">1</tspan>
+     <tspan x="229.477704" y="12.686812" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">2</tspan>
+     <tspan x="242.602703" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">κ</tspan>
+     <tspan x="253.594706" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">x</tspan>
+     <tspan x="269.796482" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">,</tspan>
+     <tspan x="313.896452" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">κ</tspan>
+     <tspan x="325.488395" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">=</tspan>
+     <tspan x="342.363313" y="-14.367188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">U</tspan>
+     <tspan x="343.363313" y="14.470625" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">a</tspan>
+     <tspan x="399.594196" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">(</tspan>
+     <tspan x="405.588153" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">w</tspan>
+     <tspan x="448.69793" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">a</tspan>
+     <tspan x="457.715875" y="-0.921188" style="font-style: italic; font-size: 18px; font-family: 'STIXGeneral'; fill: #1c222b">)</tspan>
+     <tspan x="59.875869" y="1.778813" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">0</tspan>
+     <tspan x="126.505962" y="-21.354688" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">2</tspan>
+     <tspan x="126.531963" y="7.483125" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">2</tspan>
+     <tspan x="201.892829" y="1.778813" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">0</tspan>
+     <tspan x="262.686525" y="-8.355188" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">2</tspan>
+     <tspan x="353.481132" y="7.036625" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">2</tspan>
+     <tspan x="355.359238" y="-11.667188" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">0</tspan>
+     <tspan x="417.594074" y="1.778813" style="font-style: italic; font-size: 12.6px; font-family: 'STIXGeneral'; fill: #1c222b">0</tspan>
+     <tspan x="66.985826" y="6.283125" style="font-size: 16.459082px; font-family: 'STIXSizeThreeSym'; fill: #1c222b">√</tspan>
+    </text>
+    <rect x="84.689287" y="-36.875" width="52.327633" height="1.125"/>
+    <rect x="116.414144" y="-5.412188" width="17.227777" height="1.125"/>
+    <rect x="229.477704" y="-5.858688" width="8.999939" height="1.125"/>
+    <rect x="342.363313" y="-5.858688" width="20.105883" height="1.125"/>
+   </g>
+  </g>
+ </g>
+</svg>

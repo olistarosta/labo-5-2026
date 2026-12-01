@@ -227,29 +227,28 @@ def simulacion_trampa(ancho=7.0, alto=4.2):
     print("simulación: τ_c = %.0f ms, σ = %.0f nm (desvío de la serie: %.0f nm)" % (1e3 * tau, s, 1e3 * x.std()))
 
 
-def esquema_pinza(ancho=8.2, alto=3.77):
-    """Cómo sale el pozo de la luz: un haz gaussiano enfocado (cintura w0 = 0.4 µm, λ = 0.65 µm en n = 1.4; valores
-    ilustrativos) y una esfera dieléctrica de radio a. La energía de la esfera polarizada es
-    U(x) = −(n_p² − n_m²)/(2 n_m c) ∫_esfera I dV (contraste de índice chico), o sea la intensidad sumada sobre el
-    volumen de la esfera. A la izquierda, la intensidad en el plano x–z con la esfera corrida; a la derecha, U(x)
-    normalizado para tres radios: el pozo se ensancha con la esfera (con a = 1.5 µm da w ≈ 1 µm)."""
+def esquema_pinza(ancho=8.2, alto=3.55):
+    """Cómo sale el pozo de la luz, con el modelo de la diapositiva: un haz gaussiano sin dependencia en z,
+    I = I0 exp(−2ρ²/w0²) (w0 = 0.4 µm, ilustrativo), y una esfera dieléctrica de radio a. La energía de la esfera
+    polarizada es U(x) = −(n_p² − n_m²)/(2 n_m c) ∫_esfera I dV: la intensidad sumada sobre el volumen de la esfera,
+    que con el haz sin z es ∫ I(ρ) · (cuerda de la esfera) d²ρ. Si w0 ≪ a, U ≈ −U0 √(1 − x²/a²) ≈ −U0 + ½ κ x² con
+    κ = U0/a²: el ancho del pozo lo pone la esfera. A la izquierda, el haz y la esfera polarizada corrida 1 µm;
+    a la derecha, U(x) normalizado para tres radios y la aproximación de la raíz para a = 1.5 µm."""
     from matplotlib.colors import LinearSegmentedColormap
     from scipy.signal import fftconvolve
-    h, L = 0.04, 4.0
+    h, L, w0 = 0.03, 3.5, 0.4
     x = np.arange(-L, L + h / 2, h)
-    X, Y, Z = np.meshgrid(x, x, x, indexing="ij")
-    w0 = 0.4
-    zR = np.pi * w0 ** 2 * 1.4 / 0.65
-    wz = w0 * np.sqrt(1 + (Z / zR) ** 2)
-    I = (w0 / wz) ** 2 * np.exp(-2 * (X ** 2 + Y ** 2) / wz ** 2)
+    X, Y = np.meshgrid(x, x, indexing="ij")
+    I = np.exp(-2 * (X ** 2 + Y ** 2) / w0 ** 2)
     c = len(x) // 2
     fig, (a1, a2) = E.plt.subplots(1, 2, figsize=(ancho, alto), layout="constrained", gridspec_kw=dict(width_ratios=[1, 1.5]))
-    # izquierda: intensidad en el plano y = 0, la esfera corrida 1 µm, la fuerza hacia el foco
+    # izquierda: el haz (sin z) en el plano x–z, la esfera corrida 1 µm y polarizada, la fuerza hacia el eje
     luz = LinearSegmentedColormap.from_list("luz", ["#FFFFFF00", E.ROJO])
-    a1.imshow(I[:, c, :].T ** 0.5, extent=(-L, L, L, -L), cmap=luz, vmin=0, vmax=1, interpolation="bilinear", zorder=1)
+    a1.imshow(np.tile(np.exp(-2 * x ** 2 / w0 ** 2) ** 0.5, (len(x), 1)), extent=(-L, L, L, -L), cmap=luz, vmin=0, vmax=1,
+              interpolation="bilinear", zorder=1)
     xs, a = 1.0, 1.5
     a1.add_patch(E.plt.Circle((xs, 0), a, fill=False, ec=E.TINTA, lw=1.4, zorder=3))
-    # polarización: carga de superficie σ = P·n ∝ cos θ (P a lo largo del campo, en x); más signos donde |cos θ| es mayor
+    # polarización: carga de superficie σ = P·n ∝ cos θ (P a lo largo del campo, en x); más grandes donde |cos θ| es mayor
     for th in np.radians(np.arange(0, 360, 20)):
         cth = np.cos(th)
         if abs(cth) < 0.3:
@@ -265,21 +264,23 @@ def esquema_pinza(ancho=8.2, alto=3.77):
     a1.set_xlim(-3, 3); a1.set_ylim(3.2, -3.4)
     a1.set_aspect("equal"); a1.grid(False)
     a1.set_xlabel(r"$x$ [µm]"); a1.set_ylabel(r"$z$ [µm]")
-    # derecha: el pozo para tres radios
-    for r, color, marca in zip((0.2, 0.75, 1.5), E.SERIES, E.MARCAS):
-        S = (X ** 2 + Y ** 2 + Z ** 2 <= r ** 2).astype(float)
-        U = -fftconvolve(I, S, mode="same")[:, c, c]
-        a2.plot(x, U / abs(U.min()), color=color, lw=1.8, label="$a$ = %g µm" % r)
+    # derecha: U(x) = −∫ I(ρ) · cuerda d²ρ para tres radios, y la aproximación de la raíz
+    for r, color in zip((0.2, 0.75, 1.5), E.SERIES):
+        U = -fftconvolve(I, 2 * np.sqrt(np.clip(r ** 2 - X ** 2 - Y ** 2, 0, None)), mode="same")[:, c]
+        a2.plot(x, U / abs(U.min()), color=color, lw=1.8, label="Esfera de radio $a$ = %g µm" % r)
+    xr = np.linspace(-1.5, 1.5, 300)
+    a2.plot(xr, -np.sqrt(1 - xr ** 2 / 1.5 ** 2), color=E.TINTA, lw=1.1, dashes=(3, 2), label=r"$-\sqrt{1 - x^2/a^2}$ ($a$ = 1.5 µm)")
     a2.set_xlim(-3, 3); a2.set_ylim(-1.08, 0.08)
     a2.set_xlabel(r"Posición de la esfera $x$ [µm]"); a2.set_ylabel(r"$U(x)\,/\,|U(0)|$")
-    a2.legend(loc="lower right", title="Radio de la esfera", title_fontsize=11, alignment="left")
+    a2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=10.5, columnspacing=1.2)   # adentro tapa las curvas
     E.guardar(fig, "esquema_pinza")
 
 
-FORMULAS = {   # para la diapositiva de la pinza: en Google Slides no hay fracciones verticales, van como imagen
-    "formula_potencial": r"$U(x) = -\,\dfrac{n_p^2 - n_m^2}{2\,n_m\,c}\int_{\mathrm{esfera}} I\;dV \;\approx\; \dfrac{1}{2}\,\kappa\,x^2$",
-    "formula_haz": r"$I(\rho, z) = \dfrac{2P}{\pi\, w(z)^2}\,\exp\!\left(-\dfrac{2\rho^2}{w(z)^2}\right),\qquad "
-                   r"w(z) = w_0\sqrt{1 + \left(\dfrac{z}{z_R}\right)^2},\qquad z_R = \dfrac{\pi\, n\, w_0^2}{\lambda}$",
+FORMULAS = {   # para la diapositiva de la pinza: en Google Slides no hay fracciones verticales, van como imagen (una cadena en dos renglones)
+    "formula_potencial": r"$U(x) = -\,\dfrac{n_p^2 - n_m^2}{2\,n_m\,c}\int_{\mathrm{esfera}} I\;dV"
+                         r" \;=\; -\,\dfrac{n_p^2 - n_m^2}{2\,n_m\,c}\,I_0\int_{\mathrm{esfera}} e^{-2\rho^2/w_0^2}\;dV$",
+    "formula_potencial_2": r"$\approx\; -\,U_0\sqrt{1 - \dfrac{x^2}{a^2}} \;\approx\; -\,U_0 + \dfrac{1}{2}\,\kappa\,x^2,"
+                           r"\qquad \kappa = \dfrac{U_0}{a^2}\qquad (w_0 \ll a)$",
 }
 
 
