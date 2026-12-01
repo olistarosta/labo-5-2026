@@ -35,14 +35,14 @@ AJUSTE = dict(color=TINTA, lw=1.6, zorder=2)                                    
 
 
 def aplicar():
-    # Sitka viene con Windows; si no está (Linux), el .svg igual la pide por nombre (svg.fonttype "none")
-    # y el .png sale con la de respaldo
+    # Sitka viene con Windows. Si no está (Linux), la de respaldo es Arial o Liberation Sans (las mismas medidas
+    # que Arial), que es la letra del deck en Google Slides; el .svg igual pide Sitka primero (svg.fonttype "none")
     sitka = "C:/Windows/Fonts/SitkaVF.ttf"
     if os.path.exists(sitka):
         font_manager.fontManager.addfont(sitka)
     hay_sitka = any(f.name == "Sitka" for f in font_manager.fontManager.ttflist)
     plt.rcParams.update({
-        "font.family": ["Sitka", "Cambria Math", "DejaVu Sans"], "font.size": 12,
+        "font.family": ["Sitka", "Cambria Math", "Arial", "Liberation Sans", "DejaVu Sans"], "font.size": 12,
         "axes.labelsize": 12, "xtick.labelsize": 11, "ytick.labelsize": 11, "legend.fontsize": 11,
         "mathtext.fontset": "custom", "mathtext.rm": "Sitka", "mathtext.it": "Sitka:italic", "mathtext.default": "regular",
         "text.color": TINTA, "axes.labelcolor": TINTA, "xtick.labelcolor": TINTA, "ytick.labelcolor": TINTA,
@@ -56,7 +56,12 @@ def aplicar():
         "axes.unicode_minus": True, "svg.fonttype": "none",
     })
     if not hay_sitka:
-        plt.rcParams.update({"mathtext.fontset": "dejavusans"})
+        nombres = {f.name for f in font_manager.fontManager.ttflist}
+        letra = next((n for n in ("Arial", "Liberation Sans") if n in nombres), None)
+        if letra:
+            plt.rcParams.update({"mathtext.rm": letra, "mathtext.it": letra + ":italic"})
+        else:
+            plt.rcParams.update({"mathtext.fontset": "dejavusans"})
 
 
 def figura(ancho, alto):

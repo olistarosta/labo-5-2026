@@ -23,6 +23,9 @@ import numpy as np
 import pandas as pd
 from matplotlib.legend_handler import HandlerTuple
 
+import logging
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)          # Sitka no está fuera de Windows
+
 import estilo_presentacion as E
 
 E.SALIDA = os.path.join(PINZAS, "figuras")
@@ -42,11 +45,11 @@ G_P, EJE_P = "BARRIDO POTENCIAS 8", "x"
 ESCALONES_P = (1, 4, 5)                                                         # 4.85, 2.31 y 1.56 mW
 
 
-def potencial_barrido_potencias():
+def potencial_barrido_potencias(ancho=7.3, alto=4.2):
     """U(x) = −kT ln P(x) de cada escalón, con su parábola. Lo mismo que
     3 - potencial con barrido de potencias/figuras/ocho barridos/potencial_BARRIDO_POTENCIAS_8_x.svg."""
     d = pd.read_csv(os.path.join(POTENCIA, "ocho_potencial_%s_%s.csv" % (G_P.replace(" ", "_"), EJE_P)))
-    fig, ax = E.figura(7.3, 4.2)
+    fig, ax = E.figura(ancho, alto)
     pares, etiquetas = [], []
     for n, color, marca in zip(ESCALONES_P, E.SERIES, E.MARCAS):
         s = d[d.escalon == n]
@@ -63,7 +66,7 @@ def potencial_barrido_potencias():
     E.guardar(fig, "potencial_barrido_potencias")
 
 
-def pasos_barrido_potencias():
+def pasos_barrido_potencias(ancho=7.3, alto=4.2):
     """Distribución de los pasos entre cuadros consecutivos, Δx = x(n+1) − x(n), en cada escalón, con la normal que
     predice el ajuste de máxima verosimilitud de la serie (codigo/verosimilitud.py, ajustar_mv): Ornstein–Uhlenbeck
     promediado durante la exposición W más ruido de localización s², con κ y τ_c libres. En ese modelo el paso es
@@ -77,12 +80,12 @@ def pasos_barrido_potencias():
     kT = po.KT_PN_UM(T)
     s2 = po.ruido_de_referencia(ru, G_P, EJE_P)
     W = po.EXPOSICION_S[G_P]
-    ancho = 0.025                                                               # µm
-    bordes = np.arange(-0.4, 0.4 + ancho / 2, ancho)
+    ancho_bin = 0.025                                                           # µm
+    bordes = np.arange(-0.4, 0.4 + ancho_bin / 2, ancho_bin)
     centros = 0.5 * (bordes[1:] + bordes[:-1])
     xx = np.linspace(-0.4, 0.4, 400)
 
-    fig, ax = E.figura(7.3, 4.2)
+    fig, ax = E.figura(ancho, alto)
     pares, etiquetas, filas = [], [], []
     for k, (n, color, marca) in enumerate(zip(ESCALONES_P, E.SERIES, E.MARCAS)):
         e = esc[(esc.grabacion == G_P) & (esc.escalon == n) & (esc.eje == EJE_P)].iloc[0]
@@ -98,7 +101,7 @@ def pasos_barrido_potencias():
         var = 2 * (v * float(S(W / tau)) + s2 - v * float(B(W / tau)) * np.exp(-dt / tau))
 
         h, _ = np.histogram(paso, bordes)
-        dens, err = h / (len(paso) * ancho), np.sqrt(h) / (len(paso) * ancho)
+        dens, err = h / (len(paso) * ancho_bin), np.sqrt(h) / (len(paso) * ancho_bin)
         hay = h > 0
         curva, = ax.plot(xx, np.exp(-xx ** 2 / (2 * var)) / np.sqrt(2 * np.pi * var), **{**E.AJUSTE, "color": color})
         puntos = ax.errorbar(centros[hay] + 0.003 * (k - 1), dens[hay], err[hay], fmt=marca, color=color, **E.PUNTOS)
@@ -132,11 +135,11 @@ def _recta_por_el_origen(x, y, ex, ey, vueltas=20):
     return b, 1 / np.sqrt(np.sum(w * x * x)), float(np.sum(w * (y - b * x) ** 2)), len(x) - 1
 
 
-def rigidez_potencia_barrido_8():
+def rigidez_potencia_barrido_8(ancho=7.3, alto=4.2):
     """Rigidez contra la potencia real en el barrido 8 (potencia medida con el medidor, los cinco escalones buenos
     en los dos ejes): x e y, cada uno con su ajuste lineal por el origen, del color de sus datos."""
     esc = pd.read_csv(os.path.join(POTENCIA, "ocho_escalones.csv"))
-    fig, ax = E.figura(7.3, 4.2)
+    fig, ax = E.figura(ancho, alto)
     pp = np.array([0, 5.4])
     pares, etiquetas = [], []
     for k, (eje, color, marca) in enumerate((("x", E.AZUL, "o"), ("y", E.OCRE, "D"))):
@@ -154,6 +157,74 @@ def rigidez_potencia_barrido_8():
     ax.set_ylim(0, 1.8)
     leyenda_con_curvas(ax, pares, etiquetas, loc="upper left")
     E.guardar(fig, "rigidez_potencia_barrido_8")
+
+
+def posiciones_barrido_potencias(ancho=7.3, alto=4.2):
+    """Distribución de las posiciones en cada escalón (sin la deriva lenta, como en el análisis), con la gaussiana de
+    Boltzmann de la parábola ajustada al potencial: P(x) ∝ exp(−κ_B (x − x0)²/2kT)."""
+    import potencia as po
+    cu, _ = po.tabla_cuadros(grabaciones=po.NUEVOS, sufijo="_19-11")
+    esc = pd.read_csv(os.path.join(POTENCIA, "ocho_escalones.csv"))
+    pot = pd.read_csv(os.path.join(POTENCIA, "ocho_potencial_%s_%s.csv" % (G_P.replace(" ", "_"), EJE_P)))
+    ancho_bin = 0.025
+    bordes = np.arange(-0.4, 0.4 + ancho_bin / 2, ancho_bin)
+    centros = 0.5 * (bordes[1:] + bordes[:-1])
+    xx = np.linspace(-0.4, 0.4, 400)
+    fig, ax = E.figura(ancho, alto)
+    pares, etiquetas, filas = [], [], []
+    for k, (n, color, marca) in enumerate(zip(ESCALONES_P, E.SERIES, E.MARCAS)):
+        e = esc[(esc.grabacion == G_P) & (esc.escalon == n) & (esc.eje == EJE_P)].iloc[0]
+        d = cu[(cu.grabacion == G_P) & (cu.t_s >= e.t_ini_usado_s) & (cu.t_s < e.t_fin_usado_s)]
+        t, x = d.t_s.values, d["%sc_um" % EJE_P].values
+        t, x = t[np.isfinite(x)], x[np.isfinite(x)]
+        x = po.quitar_tendencia(t, x, 2)
+        s = pot[pot.escalon == n]
+        a, b, _ = np.polyfit(s.x_um, s.U_parabola_kT, 2)          # U/kT = a x² + b x + c  ->  κ_B = 2 a kT
+        x0, var = -b / (2 * a), 1 / (2 * a)
+        kappa = 2 * a * po.KT_PN_UM(T)
+        h, _ = np.histogram(x, bordes)
+        dens, err = h / (len(x) * ancho_bin), np.sqrt(h) / (len(x) * ancho_bin)
+        hay = h > 0
+        curva, = ax.plot(xx, np.exp(-(xx - x0) ** 2 / (2 * var)) / np.sqrt(2 * np.pi * var), **{**E.AJUSTE, "color": color})
+        puntos = ax.errorbar(centros[hay] + 0.003 * (k - 1), dens[hay], err[hay], fmt=marca, color=color, **E.PUNTOS)
+        pares.append((curva, puntos))
+        etiquetas.append("%.2f mW" % e.potencia_mW)
+        filas.append(dict(potencia_mW=e.potencia_mW, cuadros=len(x), kappa_boltzmann_pN_um=kappa, sigma_nm=1e3 * np.sqrt(var),
+                          kappa_equiparticion=e.kappa_pN_um, err_kappa_equiparticion=e.err_kappa_final))
+    ax.set_xlabel(r"Posición $x$ [µm]")
+    ax.set_ylabel("Densidad de probabilidad [1/µm]")
+    ax.set_xlim(-0.4, 0.4)
+    ax.set_ylim(0, None)
+    leyenda_con_curvas(ax, pares, etiquetas, loc="upper right")
+    E.guardar(fig, "posiciones_barrido_potencias")
+    print(pd.DataFrame(filas).round(4).to_string(index=False))
+
+
+def simulacion_trampa(ancho=7.0, alto=4.2):
+    """Una trayectoria simulada de un browniano en un pozo armónico (Ornstein–Uhlenbeck, paso exacto), con los valores
+    del barrido 8 a 4.85 mW: κ = 1.1 pN/µm, γ = 6.4e-8 N·s/m (τ_c = γ/κ = 58 ms). La banda es ±σ, σ² = kT/κ."""
+    kT = 1.380649e-23 * T * 1e18                                   # pN·µm
+    kappa, gamma = 1.1, 6.4e-8 * 1e6                               # pN/µm, pN·s/µm
+    tau, var = gamma / kappa, kT / kappa
+    dt, n = 1e-3, 6000
+    a = np.exp(-dt / tau)
+    rng = np.random.default_rng(7)
+    x = np.zeros(n)
+    for i in range(1, n):
+        x[i] = a * x[i - 1] + np.sqrt(var * (1 - a ** 2)) * rng.standard_normal()
+    t = dt * np.arange(n)
+    fig, ax = E.figura(ancho, alto)
+    s = 1e3 * np.sqrt(var)
+    ax.axhspan(-s, s, color=E.REGLA, alpha=0.6, lw=0, zorder=1, label=r"$\pm\sigma$,  $\sigma^2 = k_BT/\kappa$")
+    ax.plot(t, 1e3 * x, color=E.AZUL, lw=0.8, zorder=2, label="Trayectoria simulada")
+    ax.axhline(0, color=E.ROJO, lw=1.2, zorder=3, label="Centro de la trampa")
+    ax.set_xlabel(r"Tiempo $t$ [s]")
+    ax.set_ylabel(r"Posición $x$ [nm]")
+    ax.set_xlim(0, t[-1])
+    ax.set_ylim(-260, 260)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
+    E.guardar(fig, "simulacion_trampa")
+    print("simulación: τ_c = %.0f ms, σ = %.0f nm (desvío de la serie: %.0f nm)" % (1e3 * tau, s, 1e3 * x.std()))
 
 
 # ------------------------------------------------------------------------- objetivo 2: potencial con patadas
@@ -177,12 +248,12 @@ def _serie(tabla, nombre, eje):
     return tabla[(tabla.grabacion == nombre) & (tabla.eje == eje)].sort_values("xi_um")
 
 
-def mapa_de_fuerza_patadas():
+def mapa_de_fuerza_patadas(ancho=7.3, alto=4.2):
     """F/γ en cada tramo de ξ, con el ajuste gaussiano a los tramos."""
     from pinzas_fuerza import fuerza_modelo
     m = pd.read_csv(os.path.join(PATADAS, "pozo_mapa_misma_cantidad.csv"))
     xx = np.linspace(-0.6, 9.0, 500)
-    fig, ax = E.figura(7.3, 4.2)
+    fig, ax = E.figura(ancho, alto)
     pares, etiquetas = [], []
     for nombre, eje, color, etiqueta in GRUPOS:
         g = _serie(m, nombre, eje)
@@ -199,7 +270,7 @@ def mapa_de_fuerza_patadas():
     E.guardar(fig, "mapa_de_fuerza_patadas")
 
 
-def pozo_de_potencial_patadas():
+def pozo_de_potencial_patadas(ancho=7.3, alto=4.2):
     """U(ξ) en kT: la integral de los tramos, con la integral exacta del ajuste gaussiano a los tramos,
     U = −γ k w² exp(−ξ²/2w²), con el γ de las partículas libres (el mismo que pasa los puntos a kT)."""
     p = pd.read_csv(os.path.join(PATADAS, "pozo_potencial_misma_cantidad.csv"))
@@ -208,7 +279,7 @@ def pozo_de_potencial_patadas():
     gamma = f.loc[f["gamma de"] == "partículas libres (central)", "gamma [1e-8 N·s/m]"].iloc[0] * 1e-8
     esc = gamma * 1e-12 / (KB * T)                                              # (µm/s)·µm → kT
     xx = np.linspace(-1.0, 9.0, 500)
-    fig, ax = E.figura(7.3, 4.2)
+    fig, ax = E.figura(ancho, alto)
     pares, etiquetas = [], []
     for nombre, eje, color, etiqueta in GRUPOS:
         g = _serie(p, nombre, eje)
@@ -226,7 +297,13 @@ def pozo_de_potencial_patadas():
     E.guardar(fig, "pozo_de_potencial_patadas")
 
 
-FIGURAS = [potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
+# el tamaño del hueco de cada una en el deck de Google Slides [pulgadas]
+TAMANOS = {"simulacion_trampa": (7.00, 4.20),
+           "posiciones_barrido_potencias": (5.37, 3.54), "pasos_barrido_potencias": (5.37, 3.54),
+           "potencial_barrido_potencias": (5.37, 3.54), "rigidez_potencia_barrido_8": (5.37, 3.54),
+           "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
+
+FIGURAS = [simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
            pozo_de_potencial_patadas]
 
 if __name__ == "__main__":
@@ -234,4 +311,4 @@ if __name__ == "__main__":
     pedidas = sys.argv[1:]
     for hacer in FIGURAS:
         if not pedidas or hacer.__name__ in pedidas:
-            hacer()
+            hacer(*TAMANOS[hacer.__name__])

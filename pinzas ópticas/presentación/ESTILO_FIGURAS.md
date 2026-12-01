@@ -88,10 +88,12 @@ E.guardar(fig, "1 - movimiento browniano/msd_promedio")        # .png y .svg en 
 | `cociente_acumulado` | `verosimilitud_pasos.csv` |
 | `mapa_de_fuerza`, `pozo_de_potencial` | `pozo_mapa.csv`, `fuerza_en_pN.csv` |
 
-Las que hace `figuras_presentacion.py` (van a `pinzas ópticas/figuras/`; en las cuatro cada ajuste va del color de sus datos):
+Las que hace `figuras_presentacion.py` (van a `pinzas ópticas/figuras/`, con el tamaño del hueco que ocupan en el deck de Google Slides, `TAMANOS`, y con Arial o Liberation Sans donde no está Sitka, que es la letra del deck en Google Slides; cada ajuste va del color de sus datos):
 
 | Figura | Tabla de la que sale |
 |---|---|
+| `simulacion_trampa` | ninguna: una trayectoria simulada de Ornstein–Uhlenbeck con κ y γ del barrido 8 a 4.85 mW (el centro de la trampa en rojo) |
+| `posiciones_barrido_potencias` | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv`, `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` (gaussiana de la parábola ajustada) |
 | `potencial_barrido_potencias` | `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` |
 | `pasos_barrido_potencias` | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv`; escribe `presentacion_pasos_BARRIDO_POTENCIAS_8_x.csv` (ajuste de máxima verosimilitud) |
 | `rigidez_potencia_barrido_8` | `ocho_escalones.csv` (barrido 8, ejes x e y, cada uno con su ajuste lineal por el origen, calculado en el script) |
