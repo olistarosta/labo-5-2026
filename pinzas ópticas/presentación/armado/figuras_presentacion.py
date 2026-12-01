@@ -227,6 +227,46 @@ def simulacion_trampa(ancho=7.0, alto=4.2):
     print("simulación: τ_c = %.0f ms, σ = %.0f nm (desvío de la serie: %.0f nm)" % (1e3 * tau, s, 1e3 * x.std()))
 
 
+def esquema_pinza(ancho=8.2, alto=3.77):
+    """Cómo sale el pozo de la luz: un haz gaussiano enfocado (cintura w0 = 0.4 µm, λ = 0.65 µm en n = 1.4; valores
+    ilustrativos) y una esfera dieléctrica de radio a. La energía de la esfera polarizada es
+    U(x) = −(n_p² − n_m²)/(2 n_m c) ∫_esfera I dV (contraste de índice chico), o sea la intensidad sumada sobre el
+    volumen de la esfera. A la izquierda, la intensidad en el plano x–z con la esfera corrida; a la derecha, U(x)
+    normalizado para tres radios: el pozo se ensancha con la esfera (con a = 1.5 µm da w ≈ 1 µm)."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from scipy.signal import fftconvolve
+    h, L = 0.04, 4.0
+    x = np.arange(-L, L + h / 2, h)
+    X, Y, Z = np.meshgrid(x, x, x, indexing="ij")
+    w0 = 0.4
+    zR = np.pi * w0 ** 2 * 1.4 / 0.65
+    wz = w0 * np.sqrt(1 + (Z / zR) ** 2)
+    I = (w0 / wz) ** 2 * np.exp(-2 * (X ** 2 + Y ** 2) / wz ** 2)
+    c = len(x) // 2
+    fig, (a1, a2) = E.plt.subplots(1, 2, figsize=(ancho, alto), layout="constrained", gridspec_kw=dict(width_ratios=[1, 1.5]))
+    # izquierda: intensidad en el plano y = 0, la esfera corrida 1 µm, la fuerza hacia el foco
+    luz = LinearSegmentedColormap.from_list("luz", ["#FFFFFF00", E.ROJO])
+    a1.imshow(I[:, c, :].T ** 0.5, extent=(-L, L, L, -L), cmap=luz, vmin=0, vmax=1, interpolation="bilinear", zorder=1)
+    xs, a = 1.0, 1.5
+    a1.add_patch(E.plt.Circle((xs, 0), a, fill=False, ec=E.TINTA, lw=1.4, zorder=3))
+    a1.annotate("", xy=(0.05, 0), xytext=(xs, 0), arrowprops=dict(arrowstyle="-|>", color=E.TINTA, lw=1.6), zorder=4)
+    a1.text((xs + 0.05) / 2, -0.25, "F", ha="center", va="bottom", color=E.TINTA, fontsize=12, style="italic", zorder=4)
+    a1.annotate("", xy=(-2.6, -1.2), xytext=(-2.6, -3.2), arrowprops=dict(arrowstyle="-|>", color=E.ROJO, lw=1.4))
+    a1.text(-2.45, -2.2, "luz", color=E.ROJO, fontsize=11, va="center")
+    a1.set_xlim(-3, 3); a1.set_ylim(3.2, -3.4)
+    a1.set_aspect("equal"); a1.grid(False)
+    a1.set_xlabel(r"$x$ [µm]"); a1.set_ylabel(r"$z$ [µm]")
+    # derecha: el pozo para tres radios
+    for r, color, marca in zip((0.2, 0.75, 1.5), E.SERIES, E.MARCAS):
+        S = (X ** 2 + Y ** 2 + Z ** 2 <= r ** 2).astype(float)
+        U = -fftconvolve(I, S, mode="same")[:, c, c]
+        a2.plot(x, U / abs(U.min()), color=color, lw=1.8, label="$a$ = %g µm" % r)
+    a2.set_xlim(-3, 3); a2.set_ylim(-1.08, 0.08)
+    a2.set_xlabel(r"Posición de la esfera $x$ [µm]"); a2.set_ylabel(r"$U(x)\,/\,|U(0)|$")
+    a2.legend(loc="lower right", title="Radio de la esfera", title_fontsize=11, alignment="left")
+    E.guardar(fig, "esquema_pinza")
+
+
 # ------------------------------------------------------------------------- objetivo 2: potencial con patadas
 # versión «misma cantidad» de los tramos (4 intervalos por tramo, ancho mínimo 0.15 µm), y su ajuste directo a los
 # tramos sin ponderar (ajustar_tramos en «fuerza y pozo.ipynb»; en las figuras viejas, la curva punteada)
@@ -298,12 +338,12 @@ def pozo_de_potencial_patadas(ancho=7.3, alto=4.2):
 
 
 # el tamaño del hueco de cada una en el deck de Google Slides [pulgadas]
-TAMANOS = {"simulacion_trampa": (7.00, 4.20),
+TAMANOS = {"esquema_pinza": (8.20, 3.77), "simulacion_trampa": (7.00, 4.20),
            "posiciones_barrido_potencias": (5.37, 3.00), "pasos_barrido_potencias": (5.37, 3.00),
            "potencial_barrido_potencias": (5.37, 3.00), "rigidez_potencia_barrido_8": (5.37, 3.00),
            "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
 
-FIGURAS = [simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
+FIGURAS = [esquema_pinza, simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
            pozo_de_potencial_patadas]
 
 if __name__ == "__main__":
