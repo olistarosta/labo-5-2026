@@ -33,6 +33,9 @@ pozo_mapa_<versión>.csv     FUERZA DE LA TRAMPA / γ CONTRA POSICIÓN, promedia
                             o tramos_originales (de 0.15 a 2 µm, más finos cerca del centro)
                             o misma_cantidad (4 intervalos por tramo, alargados hasta 0.15 µm de ancho; los de
                             menos de 2 no se usan; mismas exclusiones que la siguiente)
+                            o sin_tramos (un punto por intervalo, n = 1; err_u_um_s es la dispersión típica de
+                            un intervalo alrededor de la mediana de sus 5 vecinos en ξ, igual en toda la serie;
+                            mismas exclusiones que las adaptativas)
                             o ancho_fijo_con_minimo (grilla de 0.15 µm; un tramo con menos de 4 intervalos se
                             junta con los siguientes, sin pasar de 0.75 µm de ancho, así que puede tener 1;
                             en los de menos de 3, err_u_um_s usa el desvío típico de los tramos de la serie
