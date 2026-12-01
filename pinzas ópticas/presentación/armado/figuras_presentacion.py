@@ -299,8 +299,8 @@ def pozo_de_potencial_patadas(ancho=7.3, alto=4.2):
 
 # el tamaño del hueco de cada una en el deck de Google Slides [pulgadas]
 TAMANOS = {"simulacion_trampa": (7.00, 4.20),
-           "posiciones_barrido_potencias": (5.37, 3.54), "pasos_barrido_potencias": (5.37, 3.54),
-           "potencial_barrido_potencias": (5.37, 3.54), "rigidez_potencia_barrido_8": (5.37, 3.54),
+           "posiciones_barrido_potencias": (5.37, 3.00), "pasos_barrido_potencias": (5.37, 3.00),
+           "potencial_barrido_potencias": (5.37, 3.00), "rigidez_potencia_barrido_8": (5.37, 3.00),
            "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
 
 FIGURAS = [simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
