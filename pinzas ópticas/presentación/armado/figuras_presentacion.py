@@ -289,22 +289,17 @@ def simulacion_trampa(ancho=7.0, alto=4.2):
     print("simulación: τ_c = %.0f ms, σ = %.0f nm (desvío de la serie: %.0f nm)" % (1e3 * tau, s, 1e3 * x.std()))
 
 
-def esquema_pinza(ancho=8.2, alto=3.55):
-    """Cómo sale el pozo de la luz, con el modelo de la diapositiva: un haz gaussiano sin dependencia en z,
-    I = I0 exp(−2ρ²/w0²) (w0 = 0.4 µm, ilustrativo), y una esfera dieléctrica de radio a. La energía de la esfera
-    polarizada es U(x) = −(n_p² − n_m²)/(2 n_m c) ∫_esfera I dV: la intensidad sumada sobre el volumen de la esfera,
-    que con el haz sin z es ∫ I(ρ) · (cuerda de la esfera) d²ρ. Si w0 ≪ a, U ≈ −U0 √(1 − x²/a²) ≈ −U0 + ½ κ x² con
-    κ = U0/a²: el ancho del pozo lo pone la esfera. A la izquierda, el haz y la esfera polarizada corrida 1 µm;
-    a la derecha, U(x) normalizado para tres radios y la aproximación de la raíz para a = 1.5 µm."""
+# el haz de las dos figuras de la pinza: gaussiano sin dependencia en z, I = I0 exp(−2ρ²/w0²) (w0 = 0.4 µm, ilustrativo)
+H_PINZA, L_PINZA, W0_PINZA = 0.03, 3.5, 0.4
+
+
+def esquema_pinza(ancho=3.0, alto=2.6):
+    """El haz (sin z) en el plano x–z y una esfera dieléctrica de radio a = 1.5 µm corrida 1 µm, polarizada, con la
+    fuerza hacia el eje. Va arriba de pozos_pinza en la diapositiva."""
     from matplotlib.colors import LinearSegmentedColormap
-    from scipy.signal import fftconvolve
-    h, L, w0 = 0.03, 3.5, 0.4
-    x = np.arange(-L, L + h / 2, h)
-    X, Y = np.meshgrid(x, x, indexing="ij")
-    I = np.exp(-2 * (X ** 2 + Y ** 2) / w0 ** 2)
-    c = len(x) // 2
-    fig, (a1, a2) = E.plt.subplots(1, 2, figsize=(ancho, alto), layout="constrained", gridspec_kw=dict(width_ratios=[1, 1.5]))
-    # izquierda: el haz (sin z) en el plano x–z, la esfera corrida 1 µm y polarizada, la fuerza hacia el eje
+    L, w0 = L_PINZA, W0_PINZA
+    x = np.arange(-L, L + H_PINZA / 2, H_PINZA)
+    fig, a1 = E.figura(ancho, alto)
     luz = LinearSegmentedColormap.from_list("luz", ["#FFFFFF00", E.ROJO])
     a1.imshow(np.tile(np.exp(-2 * x ** 2 / w0 ** 2) ** 0.5, (len(x), 1)), extent=(-L, L, L, -L), cmap=luz, vmin=0, vmax=1,
               interpolation="bilinear", zorder=1)
@@ -326,16 +321,28 @@ def esquema_pinza(ancho=8.2, alto=3.55):
     a1.set_xlim(-3, 3); a1.set_ylim(3.2, -3.4)
     a1.set_aspect("equal"); a1.grid(False)
     a1.set_xlabel(r"$x$ [µm]"); a1.set_ylabel(r"$z$ [µm]")
-    # derecha: U(x) = −∫ I(ρ) · cuerda d²ρ para tres radios, y la aproximación de la raíz
+    E.guardar(fig, "esquema_pinza")
+
+
+def pozos_pinza(ancho=8.0, alto=2.6):
+    """El pozo con el modelo de la diapositiva: la energía de la esfera polarizada es
+    U(x) = −(n_p² − n_m²)/(2 n_m c) ∫_esfera I dV, la intensidad sumada sobre el volumen de la esfera, que con el haz
+    sin z es ∫ I(ρ) · (cuerda de la esfera) d²ρ. U(x) normalizado para tres radios: si w0 ≪ a, el ancho del pozo lo
+    pone la esfera."""
+    from scipy.signal import fftconvolve
+    L, w0 = L_PINZA, W0_PINZA
+    x = np.arange(-L, L + H_PINZA / 2, H_PINZA)
+    X, Y = np.meshgrid(x, x, indexing="ij")
+    I = np.exp(-2 * (X ** 2 + Y ** 2) / w0 ** 2)
+    c = len(x) // 2
+    fig, a2 = E.figura(ancho, alto)
     for r, color in zip((0.2, 0.75, 1.5), E.SERIES):
         U = -fftconvolve(I, 2 * np.sqrt(np.clip(r ** 2 - X ** 2 - Y ** 2, 0, None)), mode="same")[:, c]
         a2.plot(x, U / abs(U.min()), color=color, lw=1.8, label="Esfera de radio $a$ = %g µm" % r)
-    xr = np.linspace(-1.5, 1.5, 300)
-    a2.plot(xr, -np.sqrt(1 - xr ** 2 / 1.5 ** 2), color=E.TINTA, lw=1.1, dashes=(3, 2), label=r"$-\sqrt{1 - x^2/a^2}$ ($a$ = 1.5 µm)")
     a2.set_xlim(-3, 3); a2.set_ylim(-1.08, 0.08)
     a2.set_xlabel(r"Posición de la esfera $x$ [µm]"); a2.set_ylabel(r"$U(x)\,/\,|U(0)|$")
-    a2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=10.5, columnspacing=1.2)   # adentro tapa las curvas
-    E.guardar(fig, "esquema_pinza")
+    a2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, columnspacing=1.5)   # adentro tapa las curvas
+    E.guardar(fig, "pozos_pinza")
 
 
 FORMULAS = {   # para la diapositiva de la pinza: en Google Slides no hay fracciones verticales, van como imagen (dos renglones)
@@ -432,12 +439,12 @@ def pozo_de_potencial_patadas(ancho=7.3, alto=4.2):
 
 
 # el tamaño del hueco de cada una en el deck de Google Slides [pulgadas]
-TAMANOS = {"esquema_pinza": (8.20, 3.55), "simulacion_trampa": (7.00, 4.20),
+TAMANOS = {"esquema_pinza": (3.00, 2.60), "pozos_pinza": (8.00, 2.60), "simulacion_trampa": (7.00, 4.20),
            "posiciones_barrido_potencias": (5.37, 3.00), "pasos_barrido_potencias": (5.37, 3.00),
            "potencial_barrido_potencias": (5.37, 3.00), "rigidez_potencia_barrido_8": (5.37, 3.00),
            "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
 
-FIGURAS = [formulas, esquema_pinza, simulacion_trampa, trayectorias_barrido_potencias, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
+FIGURAS = [formulas, esquema_pinza, pozos_pinza, simulacion_trampa, trayectorias_barrido_potencias, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
            pozo_de_potencial_patadas]
 
 if __name__ == "__main__":
