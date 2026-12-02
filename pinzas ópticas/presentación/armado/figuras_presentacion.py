@@ -324,7 +324,7 @@ def esquema_pinza(ancho=3.0, alto=2.6):
     E.guardar(fig, "esquema_pinza")
 
 
-def pozos_pinza(ancho=8.0, alto=2.6):
+def pozos_pinza(ancho=5.8, alto=1.9):
     """El pozo con el modelo de la diapositiva: la energía de la esfera polarizada es
     U(x) = −(n_p² − n_m²)/(2 n_m c) ∫_esfera I dV, la intensidad sumada sobre el volumen de la esfera, que con el haz
     sin z es ∫ I(ρ) · (cuerda de la esfera) d²ρ. U(x) normalizado para tres radios: si w0 ≪ a, el ancho del pozo lo
@@ -338,10 +338,10 @@ def pozos_pinza(ancho=8.0, alto=2.6):
     fig, a2 = E.figura(ancho, alto)
     for r, color in zip((0.2, 0.75, 1.5), E.SERIES):
         U = -fftconvolve(I, 2 * np.sqrt(np.clip(r ** 2 - X ** 2 - Y ** 2, 0, None)), mode="same")[:, c]
-        a2.plot(x, U / abs(U.min()), color=color, lw=1.8, label="Esfera de radio $a$ = %g µm" % r)
+        a2.plot(x, U / abs(U.min()), color=color, lw=1.8, label="Radio $a$ = %g µm" % r)
     a2.set_xlim(-3, 3); a2.set_ylim(-1.08, 0.08)
     a2.set_xlabel(r"Posición de la esfera $x$ [µm]"); a2.set_ylabel(r"$U(x)\,/\,|U(0)|$")
-    a2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, columnspacing=1.5)   # adentro tapa las curvas
+    a2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, columnspacing=1.2)   # adentro tapa las curvas
     E.guardar(fig, "pozos_pinza")
 
 
@@ -439,7 +439,7 @@ def pozo_de_potencial_patadas(ancho=7.3, alto=4.2):
 
 
 # el tamaño del hueco de cada una en el deck de Google Slides [pulgadas]
-TAMANOS = {"esquema_pinza": (3.00, 2.60), "pozos_pinza": (8.00, 2.60), "simulacion_trampa": (7.00, 4.20),
+TAMANOS = {"esquema_pinza": (3.00, 2.60), "pozos_pinza": (5.80, 1.90), "simulacion_trampa": (7.00, 4.20),
            "posiciones_barrido_potencias": (5.37, 3.00), "pasos_barrido_potencias": (5.37, 3.00),
            "potencial_barrido_potencias": (5.37, 3.00), "rigidez_potencia_barrido_8": (5.37, 3.00),
            "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
