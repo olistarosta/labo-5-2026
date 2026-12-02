@@ -277,7 +277,7 @@ def esquema_pinza(ancho=8.2, alto=3.55):
 
 
 FORMULAS = {   # para la diapositiva de la pinza: en Google Slides no hay fracciones verticales, van como imagen (dos renglones)
-    "formula_potencial": r"$U(x) = -\,\dfrac{n_p^2 - n_m^2}{2\,n_m\,c}\int_{\mathrm{esfera}} I\;dV,"
+    "formula_potencial": r"$U(x) = -\,\dfrac{n_p^2 - n_m^2}{2\,n_m\,c}\int_{|\vec{r} - x\,\hat{x}| \,\leq\, a} I(\vec{r})\; d^3r,"
                          r"\qquad \mathrm{si}\;\; I = I_0\, e^{-2\rho^2/w_0^2} \;\;\mathrm{y}\;\; w_0 \ll a:$",
     "formula_potencial_2": r"$U(x) \;\approx\; -\,U_0\sqrt{1 - \dfrac{x^2}{a^2}} \;\approx\; -\,U_0 + \dfrac{1}{2}\,\kappa\,x^2,"
                            r"\qquad \kappa = \dfrac{U_0}{a^2}$",
