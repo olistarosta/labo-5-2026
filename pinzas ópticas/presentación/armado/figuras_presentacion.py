@@ -200,6 +200,67 @@ def posiciones_barrido_potencias(ancho=7.3, alto=4.2):
     print(pd.DataFrame(filas).round(4).to_string(index=False))
 
 
+def _casilla(lado, ventana, grilla, barra):
+    """Una casilla cuadrada de `lado` pulgadas que muestra `ventana` µm, con grilla cada `grilla` µm y una barra de
+    escala de `barra` µm abajo a la izquierda, en lugar de ejes."""
+    import matplotlib.pyplot as plt
+    fig = plt.figure(figsize=(lado, lado))
+    ax = fig.add_axes((0, 0, 1, 1))
+    h = ventana / 2
+    ax.set_xlim(-h, h)
+    ax.set_ylim(h, -h)                                         # y de la imagen: hacia abajo, como en el video
+    ax.set_aspect("equal")
+    # fondo opaco (la diapositiva atrás es una foto desenfocada): un rectángulo, que guardar(transparent=True) no borra
+    ax.add_patch(plt.Rectangle((-h, -h), ventana, ventana, color="#FAF9F7", zorder=0))
+    ax.set_xticks(np.arange(-h, h + 1e-9, grilla))
+    ax.set_yticks(np.arange(-h, h + 1e-9, grilla))
+    ax.tick_params(length=0, labelbottom=False, labelleft=False)
+    ax.grid(color="#E9E6E1", lw=0.5)                          # más tenue que la de los gráficos: aquí solo da la escala
+    for s in ax.spines.values():
+        s.set_color("#C9C6C0")
+        s.set_linewidth(1.2)
+    x0, y0 = -h + 0.045 * ventana, h - 0.055 * ventana
+    ax.plot([x0, x0 + barra], [y0, y0], color=E.TINTA, lw=1.6, solid_capstyle="butt", zorder=4)
+    return fig, ax
+
+
+def trayectorias_barrido_potencias(lado=1.30):
+    """Una casilla por trayectoria, todas a la misma escala (ventana de 1.2 µm, grilla de 0.2 µm, barra de 0.2 µm):
+    la partícula del barrido 8 atrapada a 4.85, 2.31 y 1.56 mW, 24 s de cada escalón (330 cuadros; x e y sin la deriva
+    lenta, como en el análisis; la cruz roja es el centro de la trampa), y la misma partícula libre, los primeros 3 s
+    con el láser apagado (desde 180.5 s, 41 cuadros: más tiempo no entra en la ventana), sin su deriva (la recta de su
+    velocidad media en 24 s)."""
+    import potencia as po
+    cu, _ = po.tabla_cuadros(grabaciones=po.NUEVOS, sufijo="_19-11")
+    esc = pd.read_csv(os.path.join(POTENCIA, "ocho_escalones.csv"))
+    dur, dur_libre, ventana = 24.0, 3.0, 1.2
+    for n, color in zip(ESCALONES_P, E.SERIES):
+        e = esc[(esc.grabacion == G_P) & (esc.escalon == n) & (esc.eje == EJE_P)].iloc[0]
+        d = cu[(cu.grabacion == G_P) & (cu.t_s >= e.t_ini_usado_s) & (cu.t_s < e.t_ini_usado_s + dur)]
+        t = d.t_s.values
+        x, y = po.quitar_tendencia(t, d.xc_um.values, 2), po.quitar_tendencia(t, d.yc_um.values, 2)
+        fig, ax = _casilla(lado, ventana, 0.2, 0.2)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):        # la cruz del láser, con el centro libre
+            ax.plot([0.045 * dx, 0.11 * dx], [0.045 * dy, 0.11 * dy], color=E.ROJO, lw=1.3, zorder=4, solid_capstyle="butt")
+        ax.plot(x, y, color=color, lw=0.55, alpha=0.9, zorder=3)
+        E.guardar(fig, "trayectoria_%s_mW" % ("%.2f" % e.potencia_mW).replace(".", "_"))
+        print("  %.2f mW: %d cuadros, desvío x %.0f nm, y %.0f nm" % (e.potencia_mW, len(t), 1e3 * np.nanstd(x), 1e3 * np.nanstd(y)))
+    tr = pd.read_csv(os.path.join(PINZAS, "datos", G_P, "trayectorias.csv"))
+    p = tr[(tr.particula == 1) & (tr.t_s >= 180.5) & (tr.t_s < 180.5 + dur)]     # láser apagado desde 180.48 s
+    t = p.t_s.values
+    x = p.x_um.values - np.polyval(np.polyfit(t, p.x_um.values, 1), t)
+    y = p.y_um.values - np.polyval(np.polyfit(t, p.y_um.values, 1), t)
+    x, y = x[t < 180.5 + dur_libre], y[t < 180.5 + dur_libre]
+    t = t[t < 180.5 + dur_libre]
+    x, y = x - x[0], y - y[0]
+    cx, cy = 0.5 * (x.max() + x.min()), 0.5 * (y.max() + y.min())        # centrada en la casilla
+    fig, ax = _casilla(lado, ventana, 0.2, 0.2)
+    ax.plot(x - cx, y - cy, color=E.TINTA, lw=0.55, alpha=0.9, zorder=3)
+    ax.plot(-cx, -cy, "o", color=E.TINTA, ms=3, zorder=4)             # dónde empieza
+    E.guardar(fig, "trayectoria_libre")
+    print("  libre: %d cuadros, extensión %.2f × %.2f µm" % (len(t), np.ptp(x), np.ptp(y)))
+
+
 def simulacion_trampa(ancho=7.0, alto=4.2):
     """Una trayectoria simulada de un browniano en un pozo armónico (Ornstein–Uhlenbeck, paso exacto), con los valores
     del barrido 8 a 4.85 mW: κ = 1.1 pN/µm, γ = 6.4e-8 N·s/m (τ_c = γ/κ = 58 ms). La banda es ±σ, σ² = kT/κ."""
@@ -375,7 +436,7 @@ TAMANOS = {"esquema_pinza": (8.20, 3.55), "simulacion_trampa": (7.00, 4.20),
            "potencial_barrido_potencias": (5.37, 3.00), "rigidez_potencia_barrido_8": (5.37, 3.00),
            "mapa_de_fuerza_patadas": (5.98, 3.43), "pozo_de_potencial_patadas": (5.98, 3.43)}
 
-FIGURAS = [formulas, esquema_pinza, simulacion_trampa, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
+FIGURAS = [formulas, esquema_pinza, simulacion_trampa, trayectorias_barrido_potencias, posiciones_barrido_potencias, potencial_barrido_potencias, pasos_barrido_potencias, rigidez_potencia_barrido_8, mapa_de_fuerza_patadas,
            pozo_de_potencial_patadas]
 
 if __name__ == "__main__":

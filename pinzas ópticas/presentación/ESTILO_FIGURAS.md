@@ -93,6 +93,7 @@ Las que hace `figuras_presentacion.py` (van a `pinzas ópticas/figuras/`, con el
 | Figura | Tabla de la que sale |
 |---|---|
 | `simulacion_trampa` | ninguna: una trayectoria simulada de Ornstein–Uhlenbeck con κ y γ del barrido 8 a 4.85 mW (el centro de la trampa en rojo) |
+| `trayectoria_libre`, `trayectoria_4_85_mW`, `trayectoria_2_31_mW`, `trayectoria_1_56_mW` (función `trayectorias_barrido_potencias`) | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv` y las trayectorias de BARRIDO POTENCIAS 8: todas a la misma escala (ventana de 1.2 µm, grilla y barra de 0.2 µm): 24 s de la partícula atrapada en cada escalón (color de su serie, cruz roja en el centro de la trampa) y los primeros 3 s de la misma partícula con el láser apagado, sin su deriva (tinta; más tiempo no entra en la ventana). Casillas de 1.30 in |
 | `posiciones_barrido_potencias` | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv`, `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` (gaussiana de la parábola ajustada) |
 | `potencial_barrido_potencias` | `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` |
 | `pasos_barrido_potencias` | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv`; escribe `presentacion_pasos_BARRIDO_POTENCIAS_8_x.csv` (ajuste de máxima verosimilitud) |
