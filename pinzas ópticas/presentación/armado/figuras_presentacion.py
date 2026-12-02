@@ -9,7 +9,7 @@ Una función por figura, leyendo las tablas de <objetivo>/resultados/. Se guarda
 Decisiones que la guía no cubre:
 - En estas cuatro figuras cada ajuste va del color de sus datos (no en tinta): hay un ajuste por serie.
   En la leyenda, cada entrada es la serie con su curva.
-- En las de patadas el marcador dice la dirección de las patadas (círculo: horizontal, cuadrado: vertical)
+- En las de patadas el marcador dice la dirección de las patadas (círculo: eje x, cuadrado: eje y)
   y el color, la grabación.
 """
 import os
@@ -364,9 +364,9 @@ def formulas(tamano=18):
 # ------------------------------------------------------------------------- objetivo 2: potencial con patadas
 # versión «misma cantidad» de los tramos (4 intervalos por tramo, ancho mínimo 0.15 µm), y su ajuste directo a los
 # tramos sin ponderar (ajustar_tramos en «fuerza y pozo.ipynb»; en las figuras viejas, la curva punteada)
-GRUPOS = (("BARRIDO 1", "x", E.AZUL, "Barrido 1 (horizontal)"),
-          ("BARRIDO STEPSIZE 2", "x", E.OCRE, "Barrido stepsize 2 (horizontal)"),
-          ("BARRIDO STEPSIZE 3", "y", E.VERDE, "Barrido stepsize 3 (vertical)"))
+GRUPOS = (("BARRIDO 1", "x", E.AZUL, "Barrido 1 (eje x)"),
+          ("BARRIDO STEPSIZE 2", "x", E.OCRE, "Barrido stepsize 2 (eje x)"),
+          ("BARRIDO STEPSIZE 3", "y", E.VERDE, "Barrido stepsize 3 (eje y)"))
 MARCA_EJE = {"x": "o", "y": "s"}
 KB = 1.380649e-23
 
