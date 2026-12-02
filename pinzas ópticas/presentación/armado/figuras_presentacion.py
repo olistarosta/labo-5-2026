@@ -221,6 +221,7 @@ def _casilla(lado, ventana, grilla, barra):
         s.set_linewidth(1.2)
     x0, y0 = -h + 0.045 * ventana, h - 0.055 * ventana
     ax.plot([x0, x0 + barra], [y0, y0], color=E.TINTA, lw=1.6, solid_capstyle="butt", zorder=4)
+    ax.text(x0, y0 - 0.025 * ventana, "%g µm" % barra, ha="left", va="bottom", fontsize=9, color=E.TINTA, zorder=4)
     return fig, ax
 
 
