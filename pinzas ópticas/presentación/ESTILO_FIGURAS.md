@@ -117,5 +117,17 @@ Los tamaños de partícula se nombran **grandes, medianas y chicas**. En la figu
 | `histograma_segun_bines`, `verosimilitud_sin_bines` | `verosimilitud_pasos.csv` (las posiciones de un escalón). Son las únicas que ajustan algo: muestran el método |
 | `mapa_de_fuerza`, `pozo_de_potencial` | `pozo_mapa_misma_cantidad.csv`, `pozo_potencial_misma_cantidad.csv`, `fuerza_en_pN.csv` |
 
-Para agregar una: una función nueva en `figuras_presentacion.py`, con el tamaño que va a tener
-en la diapositiva, y sumarla a la lista `FIGURAS` de abajo.
+Las que hace [`armado/figuras_del_deck.py`](armado/figuras_del_deck.py) (van a `pinzas ópticas/figuras/`, con el tamaño del hueco que ocupan en el deck de Google Slides, `TAMANOS`, y con la letra del deck, `E.aplicar_deck()`: Sitka, o Arial o Liberation Sans donde no está; 12 pt en los ejes y 11 pt en marcas y leyenda; cada ajuste va del color de sus datos). Hasta el 2/12/2026 ese script también se llamaba `figuras_presentacion.py`; pedirle una de estas a `figuras_presentacion.py` sigue andando, porque se la pasa.
+
+| Figura | Tabla de la que sale |
+|---|---|
+| `simulacion_trampa` | ninguna: una trayectoria simulada de Ornstein–Uhlenbeck con κ y γ del barrido 8 a 4.85 mW (el centro de la trampa en rojo) |
+| `trayectoria_libre`, `trayectoria_4_85_mW`, `trayectoria_2_31_mW`, `trayectoria_1_56_mW` (función `trayectorias_barrido_potencias`) | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv` y las trayectorias de BARRIDO POTENCIAS 8: todas a la misma escala (ventana de 1.2 µm, grilla y barra de 0.2 µm): 24 s de la partícula atrapada en cada escalón (color de su serie, cruz roja en el centro de la trampa) y los primeros 3 s de la misma partícula con el láser apagado, sin su deriva (tinta; más tiempo no entra en la ventana). Casillas de 1.30 in |
+| `posiciones_barrido_potencias` | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv`, `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` (gaussiana de la parábola ajustada) |
+| `potencial_barrido_potencias` | `ocho_potencial_BARRIDO_POTENCIAS_8_x.csv` |
+| `pasos_barrido_potencias` | `potencia_cuadros_19-11.csv`, `ocho_escalones.csv`; escribe `presentacion_pasos_BARRIDO_POTENCIAS_8_x.csv` (ajuste de máxima verosimilitud) |
+| `rigidez_potencia_barrido_8` | `ocho_escalones.csv` (barrido 8, ejes x e y, cada uno con su ajuste lineal por el origen, calculado en el script) |
+| `mapa_de_fuerza_patadas`, `pozo_de_potencial_patadas` | `pozo_mapa_misma_cantidad.csv`, `pozo_potencial_misma_cantidad.csv`, `fuerza_en_pN.csv` (marcador: círculo horizontal, cuadrado vertical) |
+
+Para agregar una: una función nueva en `figuras_presentacion.py` (o en `figuras_del_deck.py`, si va a la medida
+de un hueco del deck), con el tamaño que va a tener en la diapositiva, y sumarla a la lista `FIGURAS` de abajo.

@@ -2,7 +2,7 @@ grabacion,eje,k,w,err_k,err_w,u_max,err_u_max,k_w2,err_k_w2,n_intervalos,n_patad
 BARRIDO 1,x,33.9,1.267,8.765,0.137,26.05,3.59,54.43,7.382,313,12,0.07615,,29.5,5.396
 MUEVO A MANO,x,50.11,1.128,32.32,0.2154,34.29,10.95,63.76,11.62,294,11,0.2428,platina movida a mano: movimientos largos e irregulares,19.95,7.976
 BARRIDO 2,x,147.6,0.2583,192,0.2624,23.12,41.93,9.847,25.9,274,10,0.08737,tres de las cuatro partículas atrapadas son chicas (radio aparente 1.05 µm): no comparable,6.775,23.49
-BARRIDO STEPSIZE,x,5.017,2.133,7.608,2.169,6.49,12.5,22.82,143.3,101,6,0.1462,"las seis patadas la sacan de la trampa: no hay vueltas que fijen el pozo, ajuste no confiable",199.3,0.7985
+BARRIDO STEPSIZE,x,5.017,2.133,7.608,2.169,6.49,12.5,22.82,143.3,101,6,0.1462,"cinco de las seis patadas la sacan de la trampa: casi no hay vueltas que fijen el pozo, ajuste no confiable",199.3,0.7985
 BARRIDO STEPSIZE 2,x,41.3,0.9817,3.728,0.09435,24.6,2.096,39.81,6.765,251,11,0.06669,,24.21,6.574
 BARRIDO STEPSIZE 3,x,31.64,0.9965,9.568,0.2353,19.12,3.625,31.42,4.694,245,10,0.1398,,31.6,5.036
 BARRIDO STEPSIZE 3,y,36.33,0.9426,10.94,0.1205,20.77,4.001,32.28,4.116,341,17,0.1545,,27.53,5.781

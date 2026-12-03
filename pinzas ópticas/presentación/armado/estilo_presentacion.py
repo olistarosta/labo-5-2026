@@ -1,7 +1,7 @@
 """El estilo de las figuras de la presentación (ver presentación/ESTILO_FIGURAS.md).
 
     import estilo_presentacion as E
-    E.aplicar()
+    E.aplicar()                           # o E.aplicar_deck(): lo mismo, con la letra del deck de Google Slides
     fig, ax = E.figura(7.3, 4.2)          # en pulgadas: el tamaño con que va en la diapositiva
     ax.errorbar(x, y, dy, color=E.AZUL, fmt="o", **E.PUNTOS)
     ax.plot(xx, yy, **E.AJUSTE)
@@ -53,6 +53,29 @@ def aplicar():
         "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round",
         "axes.unicode_minus": True, "svg.fonttype": "none",
     })
+
+
+def aplicar_deck():
+    """El mismo estilo con la letra del deck de Google Slides, para las figuras de figuras_del_deck.py: 12 pt en los
+    ejes y 11 pt en marcas y leyenda. Sitka viene con Windows; si no está (Linux), la de respaldo es Arial o Liberation
+    Sans (las mismas medidas que Arial). El .svg igual pide Sitka primero (svg.fonttype "none")."""
+    from matplotlib import font_manager
+    sitka = "C:/Windows/Fonts/SitkaVF.ttf"
+    if os.path.exists(sitka):
+        font_manager.fontManager.addfont(sitka)
+    nombres = {f.name for f in font_manager.fontManager.ttflist}
+    aplicar()
+    plt.rcParams.update({
+        "font.family": ["Sitka", "Cambria Math", "Arial", "Liberation Sans", "DejaVu Sans"], "font.size": 12,
+        "axes.labelsize": 12, "xtick.labelsize": 11, "ytick.labelsize": 11, "legend.fontsize": 11,
+        "mathtext.fontset": "custom", "mathtext.rm": "Sitka", "mathtext.it": "Sitka:italic", "mathtext.default": "regular",
+    })
+    if "Sitka" not in nombres:
+        letra = next((n for n in ("Arial", "Liberation Sans") if n in nombres), None)
+        if letra:
+            plt.rcParams.update({"mathtext.rm": letra, "mathtext.it": letra + ":italic"})
+        else:
+            plt.rcParams.update({"mathtext.fontset": "dejavusans"})
 
 
 def figura(ancho, alto):

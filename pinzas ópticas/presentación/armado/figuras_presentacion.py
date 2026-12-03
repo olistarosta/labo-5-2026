@@ -573,8 +573,14 @@ FIGURAS = (quieta_en_el_tiempo, con_y_sin_deriva, msd_con_y_sin_deriva, msd_prom
            histograma_posiciones, potencial_cerca, rigidez_potencia, histograma_segun_bines, verosimilitud_sin_bines, cociente_acumulado, mapa_de_fuerza, pozo_de_potencial)
 
 if __name__ == "__main__":
-    E.aplicar()
     pedidas = sys.argv[1:]
-    for f in FIGURAS:
-        if not pedidas or f.__name__ in pedidas:
-            f()
+    propias = {f.__name__ for f in FIGURAS}
+    del_deck = [n for n in pedidas if n not in propias]
+    if del_deck:                  # las hechas a la medida del deck de Drive están en figuras_del_deck.py (otra letra, otra carpeta)
+        import figuras_del_deck
+        figuras_del_deck.hacer(del_deck)
+    if not pedidas or len(del_deck) < len(pedidas):
+        E.aplicar()
+        for f in FIGURAS:
+            if not pedidas or f.__name__ in pedidas:
+                f()
