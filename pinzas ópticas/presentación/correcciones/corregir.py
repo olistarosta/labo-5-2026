@@ -135,6 +135,9 @@ papel.find(".//" + q("p:cNvPr")).set("name", "Tarjeta de las cifras")
 F(4, 69)._element.addprevious(papel)
 mover(D[4].shapes[[f._element for f in D[4].shapes].index(papel)], 10.33, 3.90, 2.50, 2.52)
 
+# ================================================================================================ 5 · el microscopio
+borrar(F(5, 84), F(5, 85), F(5, 86))                # el rótulo «Lente» (la línea, el punto y el texto)
+
 # ================================================================================================ 5 y 17 · número de página sobre la foto oscura
 for n in (5, 17):
     for f in D[n].shapes:
@@ -259,7 +262,7 @@ borrar(F(14, 239))
 stokes = EC.poner(d, "s14_stokes", MX, centro=2.12, pt=20)
 # sin afirmar que la diferencia entre el radio que se ve y el real es por la difracción
 cuerpo14 = H.copy.deepcopy(parrafos(F(14, 240))[0].findall(q("a:r"))[0])
-escribir(parrafos(F(14, 240))[0], "El radio con que se ven las partículas en la imagen no es necesariamente el real: al radio aparente $R_{\\mathrm{ap}}$ le restamos un borde $\\delta$.")
+escribir(parrafos(F(14, 240))[0], "El radio con que se ven las partículas en la imagen no es necesariamente el real. Al radio aparente $R_{\\mathrm{ap}}$ le restamos un borde $\\delta$.")
 mover(F(14, 240), MX, 2.72, COL, 0.92)
 escribir(parrafos(F(14, 241))[0], "Así, $1/D$ es una recta en el radio aparente: la pendiente da $\\eta$ y el corte con el eje, $\\delta$.")
 mover(F(14, 241), MX, 3.80, COL, 0.62)
@@ -287,8 +290,9 @@ mover(F(15, 256), MX, 1.80, COL, 0.65)
 for numero in (253, 256, 258, 263, 264):
     interlineado(F(15, numero), 100)
 gauss = EC.poner(d, "s15_gauss", C2, centro=2.12, pt=18)
-escribir(parrafos(F(15, 258))[0], "Como la varianza depende de $D$, normalizamos los desplazamientos de cada partícula por su desviación estándar:")
+escribir(parrafos(F(15, 258))[0], "Como la varianza depende de $D$, normalizamos los desplazamientos de cada partícula por su desviación estándar.")
 mover(F(15, 258), MX, 2.52, COL, 0.92)
+escribir(parrafos(F(15, 263))[0], "Comparamos los desplazamientos en cada dirección.")      # (un solo «:» en la diapositiva: el que lleva a la ecuación)
 mover(F(15, 263), C2, 2.52, COL, 0.62)
 ALTO15, Y15 = 2.15, 3.52
 tarjeta_con_figura(15, 260, 261, "histograma_pasos", MX, Y15, 5.37, ALTO15, arriba=0.10)
@@ -417,7 +421,7 @@ borrar(F(25, 441))
 for numero, y in ((439, 2.30), (440, 2.34), (444, 3.90), (438, 4.72), (442, 4.76)):         # la misma separación entre los tres pasos
     mover(F(25, numero), y=y)
 ec_F = EC.poner(d, "s25_F", 7.65, centro=3.57, pt=20, hasta=FIN)
-escribir(parrafos(F(25, 442))[0], "Cada par de cuadros da un punto: la fuerza en una posición.")
+escribir(parrafos(F(25, 442))[0], "Cada par de cuadros da la fuerza en una posición.")
 animar(d, [[F(25, 439), F(25, 440), ec_F, F(25, 444)], [F(25, 438), F(25, 442)]])
 
 # ================================================================================================ 26 · el pozo completo
@@ -452,7 +456,7 @@ mover(F(27, 467), MX, 3.75, 11.83, 0.35)
 mover(F(27, 474), MX, 4.35, 11.83, 0.35)
 con_flecha(27, 477, 475, 5.10)
 mover(F(27, 476), MX, 5.65, 11.83, 0.35)
-animar(d, [[F(27, 467)], [F(27, 474), F(27, 477), F(27, 475)], [F(27, 476)]])
+animar(d, [[F(27, 467), F(27, 474), F(27, 477), F(27, 475), F(27, 476)]])         # todo el texto con un solo clic
 
 # ================================================================================================ 28 · conclusiones
 d = D[28]

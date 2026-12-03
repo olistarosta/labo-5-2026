@@ -2,7 +2,6 @@
  "_": "Rótulos sobre los renders nítidos, tal como quedaron en la presentación de Drive («PINZAS ÓPTICAS - FINAL.pptx», 2/12). Cada uno: [texto, x e y del ancla del texto, x e y del punto señalado (pulgadas, diapositiva de 13.333 × 7.5), 'der' o 'izq': de qué lado del ancla queda el texto]. Si se cambia una vista o se mueve un objeto en laboratorio_blender.py, lo señalado tiene que seguir bajo su punto: «blender … -- <vista> --rotulos» dice qué objeto hay bajo cada uno.",
  "microscopio": [
   ["Cámara", 8.3, 1.12, 9.24, 1.12, "izq"],
-  ["Lente", 8.3, 2.81, 9.6, 2.81, "izq"],
   ["Objetivo 63×", 8.3, 5.25, 9.69, 5.84, "izq"],
   ["Muestra", 8.3, 6.5, 9.39, 6.46, "izq"],
   ["LED blanco", 10.6, 6.93, 9.85, 6.86, "der"]

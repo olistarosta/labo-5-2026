@@ -102,6 +102,20 @@ Qué hace `corregir.py` (el detalle, diapositiva por diapositiva, está en el sc
 Las formas se buscan por el número que les puso Drive («Google Shape;213;p18»): el script vale para **esta**
 versión. Si se vuelve a editar en Drive, lo más simple es subir la corregida y seguir desde ahí.
 
+## En PowerPoint y en PDF
+
+`python presentación/correcciones/para_powerpoint.py` (con `PYLIB`, y PowerPoint y `pwsh` instalados) escribe
+`PINZAS ÓPTICAS.pptx` y `PINZAS ÓPTICAS.pdf` a partir del pptx corregido, para llevar además de la página:
+
+- **Imágenes de ahora:** las que se rehicieron después de subirlas a Drive (`html/imagenes_rehechas.json`).
+- **Videos de verdad:** en Drive son una imagen fija; acá van adentro del archivo, arrancan solos cuando aparecen y
+  se repiten. Los pone PowerPoint (`para_powerpoint.ps1`), que también agrega un fundido entre diapositivas.
+- **La letra Play, incrustada.** La que incrusta Drive, PowerPoint no la lee: se saca y se le carga la de
+  `html/fuentes/` solo mientras guarda (no queda instalada).
+- **El PDF:** una página por diapositiva, completa, con los videos como su tapa.
+
+No tiene lo que es propio de la página: la microesfera que guía, los recorridos de la cámara y el cierre dibujado.
+
 ## La versión HTML
 
 Para presentar: las mismas diapositivas del pptx corregido, tal cual, con los videos andando y animaciones. `html/armar_html.py` convierte el pptx y arma una carpeta que se abre con doble clic, sin internet y sin instalar nada:
