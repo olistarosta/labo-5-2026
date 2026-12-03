@@ -34,8 +34,9 @@ def main():
         im = np.asarray(Image.open(ruta).convert("RGB"), np.float32) / 255
         h, w, _ = im.shape
         guardar(im, f"lab_{nombre}.jpg", 92)
-        borrosa = np.stack([gaussian_filter(im[..., k], w * DESENFOQUE, mode="nearest") for k in range(3)], -1)
-        guardar(borrosa + (PAPEL - borrosa) * LAVADO, f"lab_{nombre}_fondo.jpg", 88)
+        if w > h:                                                 # las vistas verticales no se usan de fondo
+            borrosa = np.stack([gaussian_filter(im[..., k], w * DESENFOQUE, mode="nearest") for k in range(3)], -1)
+            guardar(borrosa + (PAPEL - borrosa) * LAVADO, f"lab_{nombre}_fondo.jpg", 88)
         print("revelado", nombre)
 
 

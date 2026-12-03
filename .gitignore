@@ -35,3 +35,4 @@ __pycache__/
 # Pinzas ópticas: los pptx de la presentación llevan los videos embebidos (~37 MB cada uno).
 # Se arman con presentación/armado/armar.js; se comparten por fuera del repo.
 /pinzas ópticas/presentación/*.pptx
+/pinzas ópticas/presentación/diapositivas sueltas/

@@ -170,42 +170,44 @@ def guardar_portada(im, nombre):
 
 # ------------------------------------------------------------------ los clips
 def atrapada():
-    """BARRIDO POTENCIAS 8, primer minuto (4.85 mW): la atrapada quieta bajo el láser y una vecina
-    libre que difunde, con su trayectoria."""
-    nombre = "BARRIDO POTENCIAS 8"
+    """LASER 5, los primeros 120 s, campo amplio: las partículas libres se van con el líquido (cada una deja
+    su trayectoria) y la atrapada se queda quieta bajo el láser."""
+    nombre = "LASER 5"
     video = os.path.join(VISTAS, nombre + ".mp4")
-    lx, ly = 472.0, 479.2
+    cat = pd.read_csv(os.path.join(PINZAS, "datos", "catalogo.csv")).set_index("grabacion").loc[nombre]
+    lx, ly, fps = float(cat.laser_x_px), float(cat.laser_y_px), float(cat.fps)
+    pot = pd.read_csv(os.path.join(PINZAS, "3 - potencial con barrido de potencias", "resultados", "ocho_escalones.csv"))
+    pot = pot[(pot.grabacion == nombre) & (pot.eje == "x")].sort_values("escalon")          # potencia real de cada escalón de 30 s
     d = pd.read_csv(os.path.join(PINZAS, "datos", nombre, "trayectorias.csv"))
-    zoom, cada, primero, cuantos = 2.0, 2, 30, 390
-    w, h = SAL[0] / zoom, SAL[1] / zoom
+    a = pd.read_csv(os.path.join(PINZAS, "datos", nombre, "atrapada.csv"))
+    d = d[~d.particula.isin(a.particula.dropna().unique()) & d.x_px.notna() & (d.colision == 0)]
+    zoom, cada, primero, cuantos = 1.0, 5, 0, 315
+    cx, cy = SAL[0] / 2 / zoom, min(max(ly, SAL[1] / 2 / zoom), ALTO - SAL[1] / 2 / zoom)       # la ventana, pegada al borde izquierdo del sensor
     ult = primero + cada * cuantos
-    # vecinas libres: trayectorias largas que pasan todo el tramo dentro de la ventana, lejos del láser
-    cand = []
-    for pid, tr in d[(d.cuadro >= primero) & (d.cuadro <= ult)].groupby("particula"):
-        if len(tr) < 0.9 * (ult - primero):
-            continue
-        dist = np.hypot(tr.x_px - lx, tr.y_px - ly)
-        if dist.min() > 45 and (np.abs(tr.x_px - lx).max() < w / 2 - 25) and (np.abs(tr.y_px - ly).max() < h / 2 - 25):
-            cand.append((float(np.hypot(tr.x_px.diff(), tr.y_px.diff()).sum()), pid))
-    cand.sort(reverse=True)
-    vecinas = [pid for _, pid in cand[:2]]
-    print("vecinas libres:", vecinas)
     fondo, rg = iluminacion(video, primero, ult)
+    por_cuadro = {c: g for c, g in d[d.cuadro <= ult].groupby("cuadro")}
+    hilos = {}
     esc = Escritor("atrapada")
-    hilos = {pid: [] for pid in vecinas}
-    por_cuadro = {pid: d[d.particula == pid].set_index("cuadro") for pid in vecinas}
+    S = 2
     for k, cu in enumerate(leer(video, primero, cuantos, cada)):
         c = primero + k * cada
-        im = recortar(*revelar(cu, fondo, rg), lx, ly, zoom)
-        for pid in vecinas:
-            tr = por_cuadro[pid]
-            for cc in range(c - cada + 1, c + 1):
-                if cc in tr.index:
-                    hilos[pid].append((SAL[0] / 2 + (tr.x_px[cc] - lx) * zoom, SAL[1] / 2 + (tr.y_px[cc] - ly) * zoom))
-            im = trazo(im, hilos[pid], CREMA, 2.0)
-        im = rotulos(im, zoom, f"BARRIDO POTENCIAS 8  ·  ×{cada * 30 / 13.752:.0f}", "láser  ·  4.85 mW", CREMA)
+        im = recortar(*revelar(cu, fondo, rg), cx, cy, zoom).convert("RGBA")
+        for cc in range(c - cada + 1, c + 1):
+            if cc in por_cuadro:
+                for f in por_cuadro[cc].itertuples():
+                    hilos.setdefault(f.particula, []).append((SAL[0] / 2 + (f.x_px - cx) * zoom, SAL[1] / 2 + (f.y_px - cy) * zoom))
+        capa = Image.new("RGBA", (SAL[0] * S, SAL[1] * S), (0, 0, 0, 0))
+        dc = ImageDraw.Draw(capa)
+        for pts in hilos.values():                              # todas las trayectorias en una sola capa: más tenue lo más viejo
+            n = len(pts)
+            for i in range(1, n, 2):
+                alfa = int(255 * (0.12 + 0.75 * (i / n) ** 2))
+                dc.line([(pts[i - 1][0] * S, pts[i - 1][1] * S), (pts[i][0] * S, pts[i][1] * S)], fill=(*CREMA, alfa), width=3)
+        im.alpha_composite(capa.resize(SAL, Image.LANCZOS))
+        fila = pot[pot.escalon == int(c / fps // 30) + 1]
+        im = rotulos(im.convert("RGB"), zoom, f"LASER 5  ·  ×{cada * 30 / fps:.0f}", "láser  ·  %.2f mW" % float(fila.potencia_mW.iloc[0]), CREMA, barra_um=10)
         esc.cuadro(im)
-        if k == 300:
+        if k == 290:
             guardar_portada(im, "atrapada")
     esc.cerrar()
 
@@ -242,18 +244,18 @@ def patadas():
 
 
 def barrido():
-    """BARRIDO POTENCIAS 8 entero, acelerado: la potencia baja por escalones y, al apagar el láser,
-    la partícula se va. Desde que se suelta se dibuja su trayectoria."""
+    """BARRIDO POTENCIAS 8, acelerado: la potencia baja por escalones y, al apagar el láser, la partícula se va.
+    Desde que se apaga se dibuja la trayectoria de ESA partícula (la 1 de trayectorias.csv). El clip termina a
+    los 211 s: un segundo después llega otra partícula a la zona de la trampa."""
     nombre = "BARRIDO POTENCIAS 8"
     video = os.path.join(VISTAS, nombre + ".mp4")
     lx, ly = 472.0, 479.2
     fps = 13.752
     pot = pd.read_csv(os.path.join(PINZAS, "datos", "cuaderno", "potencias_cuaderno.csv"))
     pot = pot[pot.grabacion == nombre]
-    c = pd.read_csv(os.path.join(PINZAS, "3 - potencial con barrido de potencias", "resultados",
-                                 "potencia_cuadros_19-11.csv"))
-    c = c[c.grabacion == nombre].set_index("cuadro")
-    zoom, cada, primero, cuantos = 3.0, 7, 0, 440
+    c = pd.read_csv(os.path.join(PINZAS, "datos", nombre, "trayectorias.csv"))
+    c = c[(c.particula == 1) & c.x_px.notna()].set_index("cuadro")
+    zoom, cada, primero, cuantos = 3.0, 7, 0, 415
     fondo, rg = iluminacion(video, 0, 2400)
     esc = Escritor("barrido de potencia")
     pts = []
@@ -265,8 +267,8 @@ def barrido():
         im = recortar(*revelar(cu, fondo, rg), lx, ly, zoom)
         if p_mw <= 0:
             for j in range(cc - cada + 1, cc + 1):
-                if j in c.index and np.isfinite(c.xc_um[j]):
-                    pts.append((SAL[0] / 2 + c.xc_um[j] / UM_POR_PX * zoom, SAL[1] / 2 + c.yc_um[j] / UM_POR_PX * zoom))
+                if j in c.index:
+                    pts.append((SAL[0] / 2 + (c.x_px[j] - lx) * zoom, SAL[1] / 2 + (c.y_px[j] - ly) * zoom))
             im = trazo(im, pts, CREMA, 2.4)
         im = cruz(im, SAL[0] / 2, SAL[1] / 2, r=24, hueco=15) if p_mw > 0 else im
         im = rotulos(im, zoom, f"BARRIDO POTENCIAS 8  ·  ×{cada * 30 / fps:.0f}",

@@ -2,7 +2,7 @@
 
 Una mesada contra la pared con las estaciones del trabajo, de izquierda a derecha:
 
-    pizarrón · heladerita con muestras · preparación (sonicador, vidrios, micropipeta) ·
+    heladerita con muestras · preparación (sonicador, vidrios, micropipeta) ·
     el kit de pinzas ópticas sobre su mesa óptica · la computadora con ThorCam y los resultados
 
 La cámara recorre las estaciones: cada VISTA es una posición de cámara con su foco.
@@ -14,9 +14,15 @@ cada 25 mm, aluminio anodizado negro, postes de acero, luz de estudio suave.
 Uso (desde «pinzas ópticas/»):
     blender -b --factory-startup -P presentación/armado/laboratorio_blender.py -- kit
     blender -b --factory-startup -P presentación/armado/laboratorio_blender.py -- todas --calidad final
-Escribe recursos/laboratorio/crudo_<vista>.png. Las texturas (pizarrón, pantalla, etiquetas) las
+Escribe recursos/laboratorio/crudo_<vista>.png. Las texturas (pantalla, etiquetas) las
 hace antes texturas_laboratorio.py.
+
+    … -- preparacion --rotulos        no saca la imagen: dice qué objeto hay bajo el punto de cada rótulo (rotulos_kit.json)
+    … -- recorrido kit_a_preparacion  los cuadros de un recorrido de la cámara de una vista a otra (RECORRIDOS), a
+                                      C:/datos_pinzas/PRESENTACION/recorridos/<nombre>/; el video lo arma recorridos.py
+                                      (--cuadros 60, --muestras 128, --solo 26 para sacar un único cuadro de prueba)
 """
+import json
 import math
 import os
 import random
@@ -33,23 +39,46 @@ HDRI = os.path.join(os.path.dirname(bpy.app.binary_path), "%d.%d" % bpy.app.vers
 
 # ------------------------------------------------------------------ vistas de la cámara
 # posición de la cámara, punto al que mira, distancia focal [mm], número f, punto en foco (None = donde mira)
-X_PIZARRON, X_HELADERA, X_PREPARACION, X_KIT, X_COMPU = -1.75, -0.78, -0.02, 1.02, 1.98
+X_HELADERA, X_PREPARACION, X_KIT, X_COMPU = -0.78, -0.02, 1.02, 1.98
+CUBETA = (0.40, -0.20)             # la cubeta con partículas de la vista «particulas»: solo existe en esa vista
 VISTAS = {
     # abren secciones: el sujeto queda a la derecha y a la izquierda va la tarjeta con el título
-    "general":       dict(cam=(0.95, -2.75, 0.98), mira=(0.90, 0.1, 0.34), lente=32, f=8, foco=(X_KIT, 0, 0.2), corr=-0.10),
     "kit_lejos":     dict(cam=(1.95, -1.42, 0.72), mira=(1.00, 0.02, 0.16), lente=45, f=11, corr=-0.14),
     "computadora":   dict(cam=(1.52, -1.00, 0.56), mira=(1.96, 0.10, 0.27), lente=40, f=4.0, corr=-0.13),
-    "pizarron":      dict(cam=(-1.40, -1.95, 0.98), mira=(-1.72, 0.4, 0.98), lente=36, f=4.0, corr=-0.14),
+    # una cubeta de vidrio con microesferas en suspensión, de muy cerca y con poca profundidad de campo (abre la sección del browniano)
+    "particulas":    dict(cam=(0.355, -0.475, 0.048), mira=(0.40, -0.20, 0.024), lente=85, f=5.6, corr=-0.17),
     "kit_encendido": dict(cam=(1.95, -1.42, 0.72), mira=(1.00, 0.02, 0.16), lente=45, f=11, corr=-0.14, laser=True),
     "controladores": dict(cam=(1.50, -0.78, 0.27), mira=(1.08, -0.07, 0.075), lente=60, f=5.6, corr=-0.14, laser=True),
-    "cierre":        dict(cam=(2.85, -2.3, 1.0), mira=(0.9, 0.1, 0.38), lente=35, f=4.0, foco=(X_COMPU, 0, 0.3), corr=-0.10),
     # van nítidas y a pantalla completa, con rótulos (armado/rotulos_kit.json)
     "preparacion":   dict(cam=(0.30, -1.02, 0.58), mira=(-0.13, 0.03, 0.09), lente=46, f=8, corr=0.10),
-    "kit":           dict(cam=(1.80, -1.16, 0.66), mira=(0.99, 0.02, 0.185), lente=50, f=16),
-    "muestra":       dict(cam=(0.685, -0.30, 0.215), mira=(0.862, 0.02, 0.128), lente=80, f=16),
+    # solo la columna del microscopio, de la cámara al LED: ocupa la mitad derecha de la diapositiva, a toda altura
+    "microscopio":   dict(cam=(0.46, -0.68, 0.30), mira=(0.86, 0.02, 0.262), lente=80, f=16, res=(1600, 1800)),
     # el kit entero de frente, con las carcasas transparentes y el láser prendido: todo el camino del haz
     "radiografia":   dict(cam=(1.20, -1.06, 0.30), mira=(1.04, 0.02, 0.238), lente=48, f=16, corr=-0.13, laser=True, radiografia=True),
 }
+
+# recorridos de la cámara entre dos vistas (para pasar de una diapositiva a la siguiente): salida, llegada y, si hace
+# falta, cómo se arma la escena. En «kit_a_radiografia» el láser está prendido y, mientras la cámara se acerca, las
+# carcasas se vuelven transparentes (radiografia="animada"): empieza a los 0.35 del recorrido y dura más cuadros.
+RECORRIDOS = {
+    "kit_a_preparacion":         ("kit_lejos", "preparacion", {}),
+    "preparacion_a_microscopio": ("preparacion", "microscopio", {}),
+    "kit_a_computadora":         ("kit_lejos", "computadora", {}),
+    "microscopio_a_computadora": ("microscopio", "computadora", {}),
+    "kit_a_radiografia":         ("kit_encendido", "radiografia", dict(laser=True, radiografia="animada", cuadros=75, desde=0.35)),
+}
+CUADRO = (1280, 720)               # tamaño de los cuadros de un recorrido
+CARPETA_RECORRIDOS = os.path.join(os.environ.get("PINZAS_DATOS", "C:/datos_pinzas"), "PRESENTACION", "recorridos")
+
+
+def a_lo_ancho(v):
+    """Una vista vertical (la del microscopio) vista con una cámara apaisada de 16:9: el mismo encuadre, con la misma
+    perspectiva y el mismo desenfoque, queda ocupando la mitad derecha del cuadro, que es donde va en la diapositiva."""
+    if "res" not in v or v["res"][0] >= v["res"][1]:
+        return v
+    w, h = v["res"]
+    k = 1080 / 1920                 # la cámara vertical apoya el sensor en el alto; la apaisada, en el ancho
+    return dict(v, lente=v["lente"] * k, f=v["f"] * k, corr=-(1920 - w * 1080 / h) / 2 / 1920, res=(1920, 1080))
 
 
 # ------------------------------------------------------------------ materiales
@@ -168,6 +197,8 @@ def materiales():
         pared=mat("pared", (0.44, 0.45, 0.45), rug=0.9, relieve=0.25),
         carton=mat("cartón", (0.55, 0.42, 0.28), rug=0.8),
         papel=mat("papel", (0.92, 0.92, 0.90), rug=0.8),
+        algodon=mat("algodón", (0.93, 0.93, 0.91), rug=0.95),
+        palito=mat("palito", (0.78, 0.66, 0.46), rug=0.65),
         led=mat("led verde", (0.0, 0.0, 0.0), emision=(0.2, 1.0, 0.3), fuerza=6.0),
         pantallita=mat("pantallita", (0.0, 0.0, 0.0), emision=(0.35, 0.75, 1.0), fuerza=0.55),
         luz_heladera=mat("luz heladera", (1, 1, 1), emision=(1.0, 0.97, 0.9), fuerza=14.0),
@@ -269,19 +300,11 @@ def disco_inclinado(nombre, r, h, pos, giro_y, material):
     return _terminar(bpy.context.object, material, 0.0004, nombre)
 
 
-def fantasma():
-    """Material de «radiografía»: transparente de frente y oscuro en los bordes, para ver lo de adentro."""
-    if "fantasma" in _MATS:
-        return _MATS["fantasma"]
-    m = bpy.data.materials.new("fantasma")
-    try:
-        m.use_nodes = True
-    except Exception:
-        pass
-    nt = m.node_tree
-    for n in list(nt.nodes):
-        nt.nodes.remove(n)
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
+_ANIMADOS = []       # (enchufe de un nodo, valor al empezar, valor al terminar): lo que cambia a lo largo de un recorrido
+
+
+def _nodos_fantasma(nt):
+    """Agrega a un material los nodos de la «radiografía» (transparente de frente y oscuro en los bordes) y devuelve su salida."""
     borde = nt.nodes.new("ShaderNodeLayerWeight")
     borde.inputs["Blend"].default_value = 0.30
     pot = nt.nodes.new("ShaderNodeMath")
@@ -301,13 +324,60 @@ def fantasma():
     nt.links.new(mas.outputs[0], mezcla.inputs["Fac"])
     nt.links.new(transparente.outputs[0], mezcla.inputs[1])
     nt.links.new(solido.outputs[0], mezcla.inputs[2])
-    nt.links.new(mezcla.outputs[0], out.inputs["Surface"])
+    return mezcla.outputs[0]
+
+
+def fantasma():
+    """Material de «radiografía»: transparente de frente y oscuro en los bordes, para ver lo de adentro."""
+    if "fantasma" in _MATS:
+        return _MATS["fantasma"]
+    m = bpy.data.materials.new("fantasma")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(_nodos_fantasma(nt), out.inputs["Surface"])
     _MATS["fantasma"] = m
     return m
 
 
-def luz_en_el_aire(nombre, color, fuerza, opacidad):
-    """Un haz dibujado: emite y deja ver lo que tiene detrás."""
+def _que_pasa_a(base, nombre, otro):
+    """Una copia del material `base` que, a lo largo de un recorrido, pasa a ser otra cosa: otro(nt) agrega los nodos
+    de lo que termina siendo y devuelve su salida. Al empezar se ve igual que `base`; al terminar, igual que lo otro."""
+    if nombre in _MATS:
+        return _MATS[nombre]
+    m = base.copy()
+    m.name = nombre
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    antes = out.inputs["Surface"].links[0].from_socket
+    paso = nt.nodes.new("ShaderNodeMixShader")
+    paso.inputs["Fac"].default_value = 0.0
+    nt.links.new(antes, paso.inputs[1])
+    nt.links.new(otro(nt), paso.inputs[2])
+    nt.links.new(paso.outputs[0], out.inputs["Surface"])
+    _ANIMADOS.append((paso.inputs["Fac"], 0.0, 1.0))
+    _MATS[nombre] = m
+    return m
+
+
+def fantasma_sobre(base):
+    """El material `base` volviéndose «radiografía» a lo largo de un recorrido (las carcasas que dejan ver lo de adentro)."""
+    return _que_pasa_a(base, "fantasma sobre " + base.name, _nodos_fantasma)
+
+
+def se_va(base):
+    """El material `base` desapareciendo a lo largo de un recorrido (una tapa que en la radiografía no está)."""
+    return _que_pasa_a(base, base.name + " que se va", lambda nt: nt.nodes.new("ShaderNodeBsdfTransparent").outputs[0])
+
+
+def luz_en_el_aire(nombre, color, fuerza, opacidad, aparece=False):
+    """Un haz dibujado: emite y deja ver lo que tiene detrás. Con `aparece`, no se ve al empezar un recorrido y va
+    apareciendo a lo largo de él."""
     if nombre in _MATS:
         return _MATS[nombre]
     m = bpy.data.materials.new(nombre)
@@ -324,7 +394,9 @@ def luz_en_el_aire(nombre, color, fuerza, opacidad):
     e.inputs["Strength"].default_value = fuerza
     t = nt.nodes.new("ShaderNodeBsdfTransparent")
     mezcla = nt.nodes.new("ShaderNodeMixShader")
-    mezcla.inputs["Fac"].default_value = opacidad
+    mezcla.inputs["Fac"].default_value = 0.0 if aparece else opacidad
+    if aparece:
+        _ANIMADOS.append((mezcla.inputs["Fac"], 0.0, opacidad))
     nt.links.new(t.outputs[0], mezcla.inputs[1])
     nt.links.new(e.outputs[0], mezcla.inputs[2])
     nt.links.new(mezcla.outputs[0], out.inputs["Surface"])
@@ -343,11 +415,12 @@ def plano_imagen(nombre, ancho, alto, pos, rot, material):
     return o
 
 
-def haz_dibujado(nombre, tramos, color, fuerza, r_ref, pasos=12):
+def haz_dibujado(nombre, tramos, color, fuerza, r_ref, pasos=12, velo=1.0, aparece=False):
     """Un haz que cambia a lo largo del camino. tramos: [(desde, hasta, radio al entrar, radio al salir,
     fracción de la potencia que queda)]. La intensidad dibujada es potencia / área: donde el haz se
     angosta brilla más y se ve más denso; donde se ensancha, se apaga y se vuelve más transparente.
-    Está exagerado a propósito (y los radios también) para que se vea qué hace cada lente y cada espejo."""
+    Está exagerado a propósito (y los radios también) para que se vea qué hace cada lente y cada espejo.
+    velo < 1 lo vuelve más transparente todavía, para un haz que solo acompaña."""
     for desde, hasta, r_a, r_b, potencia in tramos:
         desde, hasta = Vector(desde), Vector(hasta)
         n = 1 if abs(r_a - r_b) < 1e-6 else pasos
@@ -356,8 +429,8 @@ def haz_dibujado(nombre, tramos, color, fuerza, r_ref, pasos=12):
             r0, r1 = r_a + (r_b - r_a) * t0, r_a + (r_b - r_a) * t1
             medio = max(0.5 * (r0 + r1), 0.0004)
             inten = min(potencia * (r_ref / medio) ** 1.25, 9.0)
-            opacidad = min(0.95, 0.18 + 0.75 * min(inten, 1.03))
-            m = luz_en_el_aire("%s %.2f" % (nombre, inten), color, fuerza * inten, opacidad)
+            opacidad = velo * min(0.95, 0.18 + 0.75 * min(inten, 1.03))
+            m = luz_en_el_aire("%s %.2f" % (nombre, inten), color, fuerza * inten, opacidad, aparece)
             cono_entre(nombre, desde.lerp(hasta, t0), desde.lerp(hasta, t1), max(r0, 0.00035), max(r1, 0.00035), m)
 
 
@@ -371,8 +444,10 @@ def kit(M, bx, by, laser=False, radiografia=False):
         return (bx + x, by + y, T + z)
 
     _PISOS.append((bx - 0.30, bx + 0.30, by - 0.15, by + 0.15, T))
-    # en la radiografía, las carcasas de la columna y del periscopio se vuelven transparentes
-    N = fantasma() if radiografia else M["negro"]
+    # en la radiografía, las carcasas de la columna y del periscopio se vuelven transparentes; con radiografia="animada"
+    # (un recorrido) empiezan como siempre y se van volviendo transparentes
+    animada = radiografia == "animada"
+    N = (fantasma_sobre(M["negro"]) if animada else fantasma()) if radiografia else M["negro"]
 
     # --- la mesa óptica: negra, con agujeros M6 cada 25 mm, manijas y patas
     caja("mesa óptica", (0.60, 0.30, 0.0127), (bx, by, z0 + 0.00635), M["mesa"], bisel=0.0015)
@@ -417,7 +492,7 @@ def kit(M, bx, by, laser=False, radiografia=False):
 
     # --- objetivo 63×, apuntando hacia abajo; la muestra queda en z = 0.108
     zm = 0.108
-    cromo = N if radiografia else M["cromo"]
+    cromo = (fantasma_sobre(M["cromo"]) if animada else N) if radiografia else M["cromo"]
     cilindro("objetivo punta", 0.0115, 0.016, p(xo, yo, zm + 0.0095), cromo, r2=0.0042, seg=64)
     cilindro("objetivo lente", 0.0030, 0.0006, p(xo, yo, zm + 0.0012), M["vidrio"], bisel=0, seg=32)
     cilindro("objetivo cuerpo", 0.0118, 0.024, p(xo, yo, zm + 0.0295), cromo, seg=64)
@@ -429,8 +504,8 @@ def kit(M, bx, by, laser=False, radiografia=False):
     # --- cubo con el espejo dicroico
     zc = 0.215
     caja("cubo dicroico", (0.051, 0.051, 0.051), p(xo, yo, zc), N, bisel=0.002)
-    if not radiografia:
-        cilindro("cubo tapa", 0.019, 0.003, p(xo, yo - 0.0262, zc), M["plastico_negro"], eje="y", bisel=0.0006)
+    if not radiografia or animada:
+        cilindro("cubo tapa", 0.019, 0.003, p(xo, yo - 0.0262, zc), se_va(M["plastico_negro"]) if animada else M["plastico_negro"], eje="y", bisel=0.0006)
     cilindro("cubo tubo abajo", 0.0152, 0.022, p(xo, yo, zc - 0.0365), N, seg=64)
     # adentro: la placa dicroica a 45° (refleja el rojo hacia abajo, deja pasar la luz blanca hacia arriba)
     caja("dicroico", (0.036, 0.025, 0.0011), p(xo, yo, zc), M["dicroico"], bisel=0, rot=(0, -math.pi / 4, 0))
@@ -446,10 +521,12 @@ def kit(M, bx, by, laser=False, radiografia=False):
     caja("cámara", (0.050, 0.050, 0.034), p(xo, yo, zc + 0.147), M["negro"], bisel=0.0025)
     caja("cámara franja", (0.0505, 0.0505, 0.004), p(xo, yo, zc + 0.160), M["rojo"], bisel=0.0005)
     cilindro("cámara conector", 0.006, 0.012, p(xo, yo + 0.012, zc + 0.170), M["plastico_negro"])
-    # el cable de la cámara baja por detrás de la columna y sigue por la mesada, detrás de la mesa óptica, hasta la computadora
+    # el cable de la cámara baja por detrás de la columna, sigue por la mesada detrás de la mesa óptica y sube por atrás del monitor
+    # (la computadora es todo-en-uno: entra ahí)
     cable("cable usb", [p(xo, yo + 0.012, zc + 0.176), p(xo + 0.004, yo + 0.06, zc + 0.205), p(xo + 0.015, yo + 0.125, zc + 0.12),
                         p(xo + 0.03, yo + 0.175, 0.03), (bx + xo + 0.09, by + 0.20, 0.004), (bx + 0.10, by + 0.23, 0.004),
-                        (bx + 0.50, by + 0.25, 0.004), (bx + 0.85, by + 0.22, 0.004)], 0.0022, M["cable"])
+                        (bx + 0.50, by + 0.25, 0.004), (bx + 0.82, by + 0.25, 0.004), (X_COMPU - 0.06, 0.265, 0.02),
+                        (X_COMPU - 0.05, 0.235, 0.12), (X_COMPU - 0.05, 0.218, 0.24)], 0.0022, M["cable"])
     for sx in (-1, 1):
         for sy in (-1, 1):
             cilindro("varilla", 0.003, 0.155, p(xo + sx * 0.015, yo + sy * 0.015, zc + 0.022), M["acero"], bisel=0.0003, seg=20)
@@ -565,7 +642,7 @@ def kit(M, bx, by, laser=False, radiografia=False):
             (p(xo, yo, zm), p(xo, yo, zm + 0.052), 0.0008, blanco, 1.0),
             (p(xo, yo, zm + 0.052), p(xo, yo, zc + 0.070), blanco, blanco, 1.0),
             (p(xo, yo, zc + 0.070), p(xo, yo, zc + 0.132), blanco, 0.0007, 1.0),
-        ], (1.0, 0.82, 0.36), 0.95, blanco)
+        ], (1.0, 0.82, 0.36), 0.55, blanco, velo=0.40, aparece=animada)        # muy tenue: lo que importa en esta vista es el láser
 
 
 # ------------------------------------------------------------------ la sala
@@ -627,9 +704,10 @@ def camara(v):
     bpy.context.scene.camera = o
 
 
-def escena(nombre, prueba):
-    v = VISTAS[nombre]
+def armar(prueba, res, laser=False, radiografia=False, cubeta=False, muestras=None):
+    """Deja la escena armada (sin cámara) y lista para sacar imágenes de `res` píxeles."""
     _MATS.clear()
+    _ANIMADOS.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -642,11 +720,12 @@ def escena(nombre, prueba):
         sc.cycles.device = "GPU"
     except Exception as ex:
         print("sin GPU:", ex)
-    sc.cycles.samples = 96 if prueba else 280
+    sc.cycles.samples = muestras or (96 if prueba else 280)
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 12
     sc.cycles.transparent_max_bounces = 32
-    sc.render.resolution_x, sc.render.resolution_y = (1280, 720) if prueba else (1920, 1080)
+    ancho, alto = res
+    sc.render.resolution_x, sc.render.resolution_y = (ancho * 2 // 3, alto * 2 // 3) if prueba else (ancho, alto)
     sc.render.image_settings.file_format = "PNG"
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.exposure = -0.2
@@ -658,14 +737,97 @@ def escena(nombre, prueba):
     sala(M)
     luces()
     _PISOS.clear()
-    kit(M, X_KIT, 0.02, laser=v.get("laser", False), radiografia=v.get("radiografia", False))
-    for extra in (pizarron, heladera, preparacion, computadora):
+    kit(M, X_KIT, 0.02, laser=laser, radiografia=radiografia)
+    for extra in (heladera, preparacion, computadora):
         extra(M)
+    if cubeta:
+        cubeta_con_particulas(M, *CUBETA)
+    return sc
+
+
+def escena(nombre, prueba, rotulos=False):
+    v = VISTAS[nombre]
+    sc = armar(prueba, v.get("res", (1920, 1080)), v.get("laser", False), v.get("radiografia", False), nombre == "particulas")
     camara(v)
+    if rotulos:
+        que_senalan(nombre)
+        return
     sal = os.path.join(REC, "laboratorio", f"crudo_{nombre}{'_prueba' if prueba else ''}.png")
     sc.render.filepath = sal
     bpy.ops.render.render(write_still=True)
     print("ESCRITO", sal)
+
+
+def que_senalan(nombre):
+    """Qué objeto hay bajo el punto de cada rótulo de la vista (rotulos_kit.json, en pulgadas sobre la diapositiva).
+    Para controlar, después de mover algo, que cada rótulo siga señalando lo que dice. También dice por dónde pasa
+    el rayo de ese punto a 4.5 cm de la mesada, para ubicar algo debajo de un rótulo."""
+    with open(os.path.join(AQUI, "rotulos_kit.json"), encoding="utf-8") as f:
+        rotulos = json.load(f).get(nombre, [])
+    sc = bpy.context.scene
+    cam = sc.camera
+    bpy.context.view_layer.update()
+    grafo = bpy.context.evaluated_depsgraph_get()
+    der_arr, der_aba, izq_aba, izq_arr = [Vector(c) for c in cam.data.view_frame(scene=sc)]
+    vertical = sc.render.resolution_y > sc.render.resolution_x          # la vista vertical ocupa la mitad derecha
+    origen = cam.matrix_world.translation
+    for texto, _, _, px, py, _ in rotulos:
+        u = (px - 13.333 / 2) / (13.333 / 2) if vertical else px / 13.333
+        en_camara = izq_arr + (der_arr - izq_arr) * u + (izq_aba - izq_arr) * (py / 7.5)
+        d = (cam.matrix_world.to_3x3() @ en_camara).normalized()
+        toca, donde, _, _, objeto, _ = sc.ray_cast(grafo, origen, d)
+        a_45 = origen + d * ((0.045 - origen.z) / d.z) if abs(d.z) > 1e-6 else origen
+        print("ROTULO %-30s -> %-24s en (%.3f, %.3f, %.3f) | a 4.5 cm de la mesada pasa por (%.4f, %.4f)"
+              % (texto, objeto.name if toca else "(nada)", donde.x, donde.y, donde.z, a_45.x, a_45.y))
+
+
+def recorrido(nombre, cuadros=None, muestras=128, solo=None):
+    """Los cuadros de la cámara yendo de una vista a otra (RECORRIDOS): posición, punto al que mira, lente, corrimiento
+    y foco pasan suavemente de los de la vista de salida a los de la de llegada. El primer cuadro es la vista de
+    salida y el último, la de llegada. Con desenfoque de movimiento."""
+    sale, llega, como = RECORRIDOS[nombre]
+    a, b = a_lo_ancho(VISTAS[sale]), a_lo_ancho(VISTAS[llega])
+    cuadros = cuadros or como.get("cuadros", 60)
+    sc = armar(False, CUADRO, laser=como.get("laser", False), radiografia=como.get("radiografia", False), muestras=muestras)
+    camara(a)
+    o = sc.camera
+    cam = o.data
+    foco = lambda v: (Vector(v.get("foco") or v["mira"]) - Vector(v["cam"])).length
+    previa = None
+    for k in range(cuadros):
+        u = k / (cuadros - 1)
+        e = u * u * u * (u * (6 * u - 15) + 10)                        # arranca y frena suave
+        pos, mira = Vector(a["cam"]).lerp(Vector(b["cam"]), e), Vector(a["mira"]).lerp(Vector(b["mira"]), e)
+        giro = (mira - pos).to_track_quat("-Z", "Y").to_euler()
+        if previa is not None:
+            giro.make_compatible(previa)
+        previa = giro.copy()
+        o.location, o.rotation_euler = pos, giro
+        cam.lens = a["lente"] * (b["lente"] / a["lente"]) ** e
+        cam.shift_x = a.get("corr", 0.0) + (b.get("corr", 0.0) - a.get("corr", 0.0)) * e
+        cam.dof.focus_distance = foco(a) + (foco(b) - foco(a)) * e
+        cam.dof.aperture_fstop = a["f"] * (b["f"] / a["f"]) ** e
+        for quien, que in ((o, "location"), (o, "rotation_euler"), (cam, "lens"), (cam, "shift_x"), (cam, "dof.focus_distance"), (cam, "dof.aperture_fstop")):
+            quien.keyframe_insert(data_path=que, frame=k + 1)
+        q = min(1.0, max(0.0, (u - como.get("desde", 0.0)) / max(1e-6, 0.97 - como.get("desde", 0.0))))
+        q = q * q * (3 - 2 * q)                                        # lo que cambia en la escena (las carcasas): también suave
+        for enchufe, v0, v1 in _ANIMADOS:
+            enchufe.default_value = v0 + (v1 - v0) * q
+            enchufe.keyframe_insert(data_path="default_value", frame=k + 1)
+    sc.frame_start, sc.frame_end = 1, cuadros
+    sc.render.use_motion_blur = True
+    sc.render.motion_blur_shutter = 0.5
+    sc.render.use_persistent_data = True                                # la escena no cambia entre cuadros: solo la cámara
+    carpeta = os.path.join(CARPETA_RECORRIDOS, nombre)
+    os.makedirs(carpeta, exist_ok=True)
+    if solo:
+        sc.frame_set(solo)
+        sc.render.filepath = os.path.join(carpeta, "prueba_%04d.png" % solo)
+        bpy.ops.render.render(write_still=True)
+    else:
+        sc.render.filepath = os.path.join(carpeta, "c")
+        bpy.ops.render.render(animation=True)
+    print("ESCRITO", sc.render.filepath)
 
 
 # ------------------------------------------------------------------ piezas chicas que se repiten
@@ -678,31 +840,69 @@ def cono_entre(nombre, a, b, r1, r2, material, seg=40):
     return _terminar(o, material, 0.0003, nombre)
 
 
-def tubo_ensayo(M, x, y, z, alto=0.075, r=0.006, nivel=0.55, tapa=None):
-    """Tubo de vidrio parado con la suspensión lechosa adentro. (x, y, z) es el fondo."""
-    cilindro("tubo", r, alto, (x, y, z + alto / 2 + r * 0.5), M["vidrio"], bisel=0.0004, seg=24)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=r, location=(x, y, z + r))
-    _terminar(bpy.context.object, M["vidrio"], 0, "tubo fondo")
-    if nivel > 0:
-        cilindro("suspensión", r * 0.80, alto * nivel, (x, y, z + r + alto * nivel / 2), M["liquido"], bisel=0, seg=20)
-    if tapa:
-        cilindro("tapa", r * 1.15, 0.008, (x, y, z + alto + r * 0.5 + 0.003), tapa, bisel=0.001, seg=24)
+def microtubo(M, x, y, z, nivel=0.5, giro=0.0):
+    """Microtubo de 1.5 ml, tapado, parado, con la suspensión lechosa en la punta. (x, y, z) es la punta; mide 42 mm."""
+    r, cono, recto = 0.0054, 0.018, 0.021
+    cilindro("microtubo", 0.0017, cono, (x, y, z + cono / 2), M["ldpe"], bisel=0, seg=24, r2=r)
+    cilindro("microtubo", r, recto, (x, y, z + cono + recto / 2), M["ldpe"], bisel=0, seg=24)
+    lleno = cono * min(1.0, nivel)
+    cilindro("suspensión", 0.0011, lleno, (x, y, z + 0.0008 + lleno / 2), M["liquido"], bisel=0, seg=20, r2=0.0011 + (r * 0.8 - 0.0011) * lleno / cono)
+    arriba = z + cono + recto
+    cilindro("microtubo borde", r * 1.16, 0.0014, (x, y, arriba - 0.0007), M["ldpe"], bisel=0.0003, seg=24)
+    cilindro("microtubo tapa", r * 1.22, 0.0030, (x, y, arriba + 0.0015), M["plastico"], bisel=0.0006, seg=24)
+    caja("microtubo bisagra", (0.0045, 0.0034, 0.0012), (x + math.cos(giro) * r * 1.55, y + math.sin(giro) * r * 1.55, arriba + 0.0006),
+         M["plastico"], bisel=0.0003, rot=(0, 0, giro))
 
 
-def gradilla(M, x, y, z, nx, ny, paso=0.020, alto=0.055, niveles=None):
-    """Gradilla de plástico con nx × ny tubos."""
-    w, d = nx * paso + 0.012, ny * paso + 0.012
-    for zz in (0.004, alto):
+def gradilla(M, x, y, z, nx, ny, paso=0.017, alto=0.038):
+    """Gradilla de plástico con nx × ny microtubos, todos tapados, colgados de la placa de arriba."""
+    w, d = nx * paso + 0.010, ny * paso + 0.010
+    for zz in (0.002, alto):
         caja("gradilla", (w, d, 0.004), (x, y, z + zz), M["plastico_azul"], bisel=0.001)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cilindro("gradilla pata", 0.003, alto, (x + sx * (w / 2 - 0.006), y + sy * (d / 2 - 0.006), z + alto / 2), M["plastico_azul"], bisel=0)
+            cilindro("gradilla pata", 0.003, alto, (x + sx * (w / 2 - 0.005), y + sy * (d / 2 - 0.005), z + alto / 2), M["plastico_azul"], bisel=0)
     rng = random.Random(int(1000 * abs(x) + 17))
     for i in range(nx):
         for j in range(ny):
-            if rng.random() < 0.82:
-                tubo_ensayo(M, x + (i - (nx - 1) / 2) * paso, y + (j - (ny - 1) / 2) * paso, z + 0.006,
-                            nivel=rng.uniform(0.3, 0.7) if niveles is None else niveles, tapa=M["plastico"] if rng.random() < 0.5 else None)
+            microtubo(M, x + (i - (nx - 1) / 2) * paso, y + (j - (ny - 1) / 2) * paso, z + alto + 0.002 - 0.035,
+                      nivel=rng.uniform(0.35, 0.95), giro=rng.uniform(0, 2 * math.pi))
+
+
+def hisopo(M, a, b):
+    """Un hisopo de a a b: un palito con algodón en las dos puntas."""
+    a, b = Vector(a), Vector(b)
+    u = (b - a).normalized()
+    entre("hisopo", 0.0011, a + u * 0.004, b - u * 0.004, M["palito"], bisel=0, seg=12)
+    for punta, hacia in ((a, u), (b, -u)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1, location=punta + hacia * 0.006)
+        o = bpy.context.object
+        o.scale = (0.0027, 0.0027, 0.0068)
+        o.rotation_euler = u.to_track_quat("Z", "Y").to_euler()
+        _terminar(o, M["algodon"], 0, "hisopo algodón")
+        for pol in o.data.polygons:
+            pol.use_smooth = True
+
+
+def vaso(M, nombre, x, y, r, alto):
+    """Un vaso de plástico blanco, abierto arriba, apoyado en la mesada. (De vidrio, lo de adentro quedaba a oscuras.)"""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=alto, location=(x, y, alto / 2), end_fill_type="NOTHING")
+    o = bpy.context.object
+    pared = o.modifiers.new("pared", "SOLIDIFY")
+    pared.thickness, pared.offset = 0.0016, -1
+    _terminar(o, M["plastico"], 0, nombre)
+    for pol in o.data.polygons:
+        pol.use_smooth = True
+    cilindro(nombre + " fondo", r, 0.003, (x, y, 0.0015), M["plastico"], bisel=0.0006, seg=64)
+
+
+def pinza_de_punta(M, atras, punta, z):
+    """Una pinza de punta fina (para agarrar los cubreobjetos), acostada: dos hojas de acero unidas atrás."""
+    a, b = Vector((atras[0], atras[1], z)), Vector((punta[0], punta[1], z))
+    lado = Vector((-(b - a).y, (b - a).x, 0)).normalized()
+    for sgn in (-1, 1):
+        hoja = cono_entre("pinza de punta", a, b + lado * sgn * 0.0035, 0.0030, 0.0006, M["acero"], seg=24)
+        hoja.scale = (1.0, 0.45, 1.0)
 
 
 def frasco(M, x, y, z, r, alto, material, tapa, etiqueta=None):
@@ -716,21 +916,32 @@ def frasco(M, x, y, z, r, alto, material, tapa, etiqueta=None):
 
 
 # ------------------------------------------------------------------ las otras estaciones
-def pizarron(M):
-    x, y, z, w, h = X_PIZARRON, 0.447, 1.03, 1.65, 1.02
-    caja("pizarrón marco", (w + 0.07, 0.03, h + 0.07), (x, y - 0.013, z), M["madera"], bisel=0.004)
-    plano_imagen("pizarrón", w, h, (x, y - 0.0288, z), (math.pi / 2, 0, 0), mat("pizarra", rug=0.86, textura="pizarron.png"))
-    caja("repisa de tizas", (w + 0.07, 0.07, 0.016), (x, y - 0.058, z - h / 2 - 0.035), M["madera"], bisel=0.003)
-    zr = z - h / 2 - 0.027
-    for k, (dx, m) in enumerate(((-0.42, "papel"), (-0.33, "amarillo"), (-0.26, "papel"), (0.31, "papel"))):
-        cilindro("tiza", 0.0055, 0.07 - 0.012 * k, (x + dx, y - 0.060 + 0.006 * (k % 2), zr + 0.0055), M[m], eje="x", bisel=0.0006, seg=20)
-    caja("borrador", (0.13, 0.05, 0.022), (x + 0.52, y - 0.058, zr + 0.011), M["madera"], bisel=0.003)
-    caja("borrador fieltro", (0.13, 0.05, 0.012), (x + 0.52, y - 0.058, zr + 0.028), M["plastico_gris"], bisel=0.002)
-    # sobre la mesada, debajo del pizarrón: el cuaderno de laboratorio y los anteojos de seguridad
-    caja("cuaderno", (0.21, 0.29, 0.016), (x + 0.15, -0.05, 0.008), M["plastico_negro"], bisel=0.002, rot=(0, 0, 0.25))
-    caja("cuaderno hojas", (0.20, 0.28, 0.012), (x + 0.152, -0.05, 0.0085), M["papel"], bisel=0.0005, rot=(0, 0, 0.25))
-    cilindro("lapicera", 0.004, 0.14, (x + 0.34, -0.10, 0.004), M["plastico_azul"], eje="x", bisel=0.0008, seg=16)
-    caja("anteojos", (0.15, 0.045, 0.05), (x - 0.25, 0.02, 0.025), mat("anteojos", (0.04, 0.16, 0.10), rug=0.05, transmision=0.7), bisel=0.012, rot=(0, 0, -0.3))
+def cubeta_con_particulas(M, x, y):
+    """Una cubeta de vidrio (caras planas, 12.5 mm de lado) con líquido claro y microesferas en suspensión.
+    Es una licencia: las de verdad miden 3 µm y la suspensión se ve lechosa; acá están agrandadas para
+    que se vean como lo que son. Con caras planas el vidrio no las deforma."""
+    lado, alto, pared, giro = 0.0125, 0.045, 0.0012, math.radians(20)
+    caja("cubeta", (lado, lado, alto), (x, y, alto / 2), M["vidrio"], bisel=0.0005, rot=(0, 0, giro))
+    nivel = 0.033
+    agua = mat("agua de la muestra", (0.97, 0.985, 1.0), rug=0.0, transmision=1.0, ior=1.36)
+    adentro = lado - 2 * pared
+    caja("líquido", (adentro, adentro, nivel), (x, y, pared + nivel / 2), agua, bisel=0, rot=(0, 0, giro))
+    perla = mat("microesfera", (0.93, 0.93, 0.90), rug=0.35, capa=0.3)
+    rng = random.Random(11)
+    hechas, c, s_ = [], math.cos(giro), math.sin(giro)
+    while len(hechas) < 170:
+        rr = rng.uniform(0.00045, 0.00085)
+        m = adentro / 2 - rr - 0.0003
+        u, v = rng.uniform(-m, m), rng.uniform(-m, m)
+        # más densas hacia abajo, y unas cuantas apoyadas en el fondo
+        z = pared + rr + 0.0002 if rng.random() < 0.10 else pared + rr + (nivel - 2 * rr - 0.001) * rng.random() ** 1.4
+        px_, py_ = x + u * c - v * s_, y + u * s_ + v * c
+        if all((px_ - a) ** 2 + (py_ - b) ** 2 + (z - k) ** 2 > (rr + d + 0.0002) ** 2 for a, b, k, d in hechas):
+            hechas.append((px_, py_, z, rr))
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=rr, location=(px_, py_, z))
+            o = _terminar(bpy.context.object, perla, 0, "microesfera")
+            for pol in o.data.polygons:
+                pol.use_smooth = True
 
 
 def heladera(M):
@@ -747,7 +958,7 @@ def heladera(M):
     caja("luz", (w - 0.12, 0.02, 0.006), (x, y + 0.06, h - g + 0.008), M["luz_heladera"], bisel=0)
     caja("estante", (w - 2 * g - 0.004, d - g - 0.03, 0.004), (x, y - 0.005, 0.25), M["vidrio"], bisel=0.0008)
     # adentro: gradillas con tubos de muestra y frascos
-    gradilla(M, x - 0.08, y - 0.02, 0.252, 5, 2, niveles=0.6)
+    gradilla(M, x - 0.08, y - 0.02, 0.252, 5, 2)
     gradilla(M, x + 0.07, y + 0.03, 0.04, 4, 3)
     frasco(M, x + 0.13, y - 0.06, 0.252, 0.026, 0.085, M["vidrio"], M["plastico_azul"])
     frasco(M, x - 0.12, y - 0.03, 0.04, 0.030, 0.10, M["vidrio_ambar"], M["plastico"])
@@ -760,6 +971,9 @@ def heladera(M):
     caja("puerta estante", (w - 0.08, 0.06, 0.07), (cx + nx * 0.045, cy + ny * 0.045, 0.16), M["ldpe"], bisel=0.003, rot=(0, 0, -ang))
     plano_imagen("cartel muestras", 0.20, 0.10, (cx - nx * 0.0178, cy - ny * 0.0178, 0.36), (math.pi / 2, 0, math.pi - ang),
                  mat("cartel", rug=0.7, textura="etiqueta_muestras.png"))
+
+
+GRADILLA = (0.106, 0.2085)           # dónde va la gradilla de las muestras, respecto de X_PREPARACION (bajo el rótulo «Muestras»)
 
 
 def preparacion(M):
@@ -787,7 +1001,7 @@ def preparacion(M):
     cilindro("tapa perilla", 0.012, 0.016, (sx_ - 0.02, 0.405, 0.125), M["plastico_negro"], eje="y", bisel=0.002)
 
     # --- las muestras, que ya venían preparadas, y la piseta para enjuagar
-    gradilla(M, x + 0.10, 0.12, 0.0, 5, 2, niveles=0.6)
+    gradilla(M, x + GRADILLA[0], GRADILLA[1], 0.0, 5, 2)
     px_, py_ = x - 0.03, 0.27
     cilindro("piseta", 0.030, 0.12, (px_, py_, 0.06), M["ldpe"], bisel=0.006, seg=48)
     cilindro("piseta hombro", 0.030, 0.03, (px_, py_, 0.135), M["ldpe"], r2=0.012, seg=48)
@@ -813,6 +1027,17 @@ def preparacion(M):
     plano_imagen("etiqueta portaobjetos", 0.07, 0.026, (x - 0.3036, -0.1177, 0.016), (math.pi / 2, 0, -0.2),
                  mat("etiqueta portas", rug=0.7, textura="etiqueta_portaobjetos.png"))
 
+    # --- para limpiar los vidrios: un vaso con hisopos y una pinza de punta fina (nada apoyado sobre los vidrios limpios)
+    vx, vy = x - 0.015, -0.055
+    vaso(M, "vaso de hisopos", vx, vy, 0.021, 0.052)
+    rng = random.Random(5)
+    for k in range(9):
+        ang = k * 2 * math.pi / 9 + rng.uniform(-0.25, 0.25)
+        r0, r1 = rng.uniform(0.004, 0.013), rng.uniform(0.014, 0.0175)
+        hisopo(M, (vx + r0 * math.cos(ang + 2.6), vy + r0 * math.sin(ang + 2.6), 0.0105),
+               (vx + r1 * math.cos(ang), vy + r1 * math.sin(ang), 0.0105 + rng.uniform(0.066, 0.074)))
+    pinza_de_punta(M, (x + 0.095, -0.020), (x + 0.045, -0.095), 0.0032)
+
 
 def computadora(M):
     x, y = X_COMPU, 0.16
@@ -823,7 +1048,7 @@ def computadora(M):
                  mat("pantalla", (0, 0, 0), rug=0.12, emision=(1, 1, 1), fuerza=0.75, textura="pantalla.png"))
     caja("monitor cuello", (0.05, 0.03, 0.20), (x, y + 0.045, 0.11), M["plastico_gris"], bisel=0.004)
     caja("monitor base", (0.24, 0.18, 0.012), (x, y + 0.03, 0.006), M["plastico_gris"], bisel=0.004)
-    # teclado y mouse
+    # teclado y mouse, inalámbricos: el único cable que llega a la computadora es el de la cámara
     kx, ky = x - 0.04, -0.17
     caja("teclado", (0.37, 0.125, 0.012), (kx, ky, 0.007), M["plastico_negro"], bisel=0.003)
     for f in range(5):
@@ -835,17 +1060,21 @@ def computadora(M):
     _terminar(m, M["plastico_negro"], 0, "mouse")
     for pol in m.data.polygons:
         pol.use_smooth = True
-    cable("cable mouse", [(x + 0.24, -0.115, 0.008), (x + 0.25, -0.02, 0.004), (x + 0.20, 0.12, 0.004), (x + 0.10, 0.20, 0.004)], 0.0016, M["cable"])
 
 
 def main():
     arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    valor = lambda nombre, defecto: int(arg[arg.index(nombre) + 1]) if nombre in arg else defecto
+    if arg and arg[0] == "recorrido":
+        for n in ([a for a in arg[1:] if a in RECORRIDOS] or list(RECORRIDOS)):
+            recorrido(n, valor("--cuadros", None), valor("--muestras", 128), valor("--solo", None))
+        return
     prueba = not ("--calidad" in arg and arg[arg.index("--calidad") + 1] == "final")
     nombres = [a for a in arg if not a.startswith("--") and a not in ("final", "prueba")] or ["kit"]
     if nombres == ["todas"]:
         nombres = list(VISTAS)
     for n in nombres:
-        escena(n, prueba)
+        escena(n, prueba, rotulos="--rotulos" in arg)
 
 
 if __name__ == "__main__":

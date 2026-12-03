@@ -77,14 +77,14 @@ def trampa():
           (bx + 1.2, by - 7.6, "fuerza de dispersión", "derecha", {"color": "gris"}),
           (cx - 3.2, cy, "foco", "izquierda", {"color": "gris"})]
 
-    # ---- derecha: el pozo. Gaussiano, como el que se ajustó (ancho 1.14 µm), parábola cerca del centro
+    # ---- derecha: el pozo. Gaussiano, como el que se ajustó (ancho 1.18 µm), parábola cerca del centro
     x0, y0, sx, sy = 72, 37, 8.2, 26
     xs = np.linspace(-3.3, 3.3, 300)
-    U = -np.exp(-xs ** 2 / (2 * 1.14 ** 2))
+    U = -np.exp(-xs ** 2 / (2 * 1.18 ** 2))
     ax.plot([x0 - 3.3 * sx, x0 + 3.3 * sx], [y0, y0], color=TENUE, lw=0.9, zorder=1)
     ax.plot(x0 + xs * sx, y0 + U * sy, color=CREMA, lw=1.8, zorder=4)
     par = xs[np.abs(xs) < 1.25]
-    ax.plot(x0 + par * sx, y0 + (-1 + par ** 2 / (2 * 1.14 ** 2)) * sy, color=ROJO, lw=1.3, ls=(0, (3, 2)), zorder=3)
+    ax.plot(x0 + par * sx, y0 + (-1 + par ** 2 / (2 * 1.18 ** 2)) * sy, color=ROJO, lw=1.3, ls=(0, (3, 2)), zorder=3)
     ax.add_patch(Circle((x0, y0 - sy + 1.9), 1.9, fc=PANEL, ec=CREMA, lw=1.2, zorder=6))
     ax.annotate("", xy=(x0 + 3.3 * sx + 1.5, y0 - sy - 3.2), xytext=(x0 - 3.3 * sx, y0 - sy - 3.2),
                 arrowprops=dict(arrowstyle="-|>,head_length=0.5,head_width=0.22", color=GRIS, lw=0.9))

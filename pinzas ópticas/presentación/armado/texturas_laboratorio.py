@@ -1,6 +1,5 @@
 """Texturas del laboratorio de Blender: lo que está escrito o se ve en una pantalla.
 
-  pizarron.png   el pizarrón con la física de la charla, en tiza
   pantalla.png   el monitor: una ventana al estilo de ThorCam con un cuadro REAL de la cámara
                  (BARRIDO POTENCIAS 8) y, al lado, dos resultados del análisis
   etiqueta_*.png etiquetas de la heladera y de la caja de portaobjetos
@@ -20,84 +19,12 @@ PINZAS = os.path.abspath(os.path.join(AQUI, "..", ".."))
 TEX = os.path.join(AQUI, "..", "recursos", "laboratorio", "texturas")
 VISTAS = os.path.join(os.environ.get("PINZAS_DATOS", "C:/datos_pinzas"), "VISTAS")
 INKSCAPE = r"C:\Program Files\Inkscape\bin\inkscape.exe"
-TIZA = "C:/Windows/Fonts/Inkfree.ttf"
 UI = "C:/Windows/Fonts/segoeui.ttf"
 UI_B = "C:/Windows/Fonts/segoeuib.ttf"
 
 
 def fuente(ruta, tam):
     return ImageFont.truetype(ruta, tam)
-
-
-# ------------------------------------------------------------------ pizarrón
-def pizarron():
-    W, H = 2700, 1800
-    rng = np.random.default_rng(3)
-    # pizarra verde oscuro, con el polvo de tiza de haber borrado muchas veces
-    base = np.zeros((H, W, 3), np.float32) + np.array([28, 52, 44], np.float32)
-    nube = rng.normal(0, 1, (H // 30, W // 30))
-    nube = np.asarray(Image.fromarray(((nube - nube.min()) / np.ptp(nube) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
-    barrido = rng.normal(0, 1, (H // 6, W // 90))
-    barrido = np.asarray(Image.fromarray(((barrido - barrido.min()) / np.ptp(barrido) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
-    base += (nube[..., None] - 0.5) * 16 + (barrido[..., None] - 0.5) * 9
-    im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
-
-    capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(capa)
-    BL, AM, RO = (238, 238, 230, 235), (244, 222, 130, 235), (240, 128, 112, 240)
-
-    def t(xy, texto, tam, color=BL):
-        d.text(xy, texto, font=fuente(TIZA, tam), fill=color)
-
-    def linea(pts, color=BL, ancho=7):
-        d.line(pts, fill=color, width=ancho, joint="curve")
-
-    t((120, 70), "Pinzas ópticas", 150)
-    linea([(120, 250), (930, 262)], BL, 6)
-    # el haz enfocado y la partícula
-    cx, cy = 430, 760
-    for s in (-1, 1):
-        pts = [(cx + s * (26 + 0.00135 * (y - cy) ** 2 * (1 if abs(y - cy) < 400 else 1)), y) for y in range(cy - 380, cy + 381, 20)]
-        linea(pts, RO, 8)
-    d.ellipse([cx + 22, cy - 20, cx + 150, cy + 108], outline=BL, width=7)
-    linea([(cx + 86, cy + 44), (cx + 18, cy + 14)], AM, 7)
-    linea([(cx + 18, cy + 14), (cx + 46, cy + 8)], AM, 7)
-    linea([(cx + 18, cy + 14), (cx + 38, cy + 38)], AM, 7)
-    t((cx + 170, cy - 30), "F = – κ x", 96, AM)
-    t((cx - 300, cy - 420), "láser", 78, RO)
-    t((cx - 250, cy - 10), "foco", 70)
-    linea([(cx - 120, cy + 22), (cx - 24, cy + 6)], BL, 5)
-    # el pozo
-    x0, y0 = 1250, 520
-    pts = [(x0 + k, y0 + 520 - 430 * np.exp(-((k - 400) / 150.0) ** 2) * -1 - 430) for k in range(0, 801, 12)]
-    pts = [(x, y0 + 60 + 400 * (1 - np.exp(-((x - x0 - 400) / 170.0) ** 2)) * -1 + 400) for x, _ in pts]
-    linea(pts, BL, 8)
-    d.ellipse([x0 + 372, y0 + 398, x0 + 428, y0 + 454], outline=AM, width=7)
-    t((x0 + 250, y0 - 60), "U(x)", 84)
-    t((x0 + 520, y0 + 330), "½ κ x²", 84, AM)
-    # browniano
-    t((1250, 1000), "<Δr²> = 4 D τ", 120)
-    t((1250, 1180), "D = k T / γ", 112)
-    t((1250, 1360), "κ = k T / <x²>", 112, AM)
-    camino = np.cumsum(rng.normal(0, 26, (150, 2)), axis=0) + np.array([420, 1420])
-    linea([tuple(p) for p in camino], BL, 5)
-    d.ellipse([camino[-1][0] - 22, camino[-1][1] - 22, camino[-1][0] + 22, camino[-1][1] + 22], outline=AM, width=6)
-    t((150, 1620), "libre", 76)
-    # ejes de un gráfico chico: MSD contra τ
-    gx, gy = 2130, 1560
-    linea([(gx, gy - 430), (gx, gy), (gx + 460, gy)], BL, 6)
-    linea([(gx + 10, gy - 12), (gx + 430, gy - 380)], RO, 7)
-    t((gx + 330, gy + 20), "τ", 84)
-    t((gx - 160, gy - 480), "MSD", 70)
-
-    # la tiza no es pareja: se le come un poco de trazo con ruido y se la desenfoca apenas
-    a = np.asarray(capa, np.float32)
-    grano = rng.uniform(0.55, 1.0, (H, W)).astype(np.float32)
-    a[..., 3] *= grano
-    capa = Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.3))
-    im = im.convert("RGBA")
-    im.alpha_composite(capa)
-    im.convert("RGB").save(os.path.join(TEX, "pizarron.png"))
 
 
 # ------------------------------------------------------------------ pantalla
@@ -208,7 +135,6 @@ def etiqueta(nombre, lineas, tam=(600, 300), color=(245, 245, 240)):
 
 def main():
     os.makedirs(TEX, exist_ok=True)
-    pizarron()
     pantalla()
     etiqueta("muestras", [("MUESTRAS", 92, True), ("microesferas de látex", 44, False), ("Labo 5 · pinzas ópticas", 40, False)])
     etiqueta("portaobjetos", [("PORTAOBJETOS", 70, True), ("76 × 26 mm   ·   50 u.", 42, False)], color=(232, 224, 205))
