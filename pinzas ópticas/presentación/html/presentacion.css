@@ -1,0 +1,53 @@
+/* La presentación en HTML. El escenario mide 1280 × 720 px (la diapositiva de 13.333 × 7.5 in a 96 px por pulgada)
+   y se agranda o achica entero para llenar la ventana. Las capas, de atrás hacia adelante:
+     #fondos        la imagen de fondo de cada diapositiva
+     #caminos       los caminos del cierre, que se dibujan en vivo (detrás del contenido)
+     #diapositivas  el contenido: cada forma del pptx es un .f con su posición
+     #guia          la partícula que guía, su trazo y el punto del láser (delante de todo, no recibe clics) */
+/* Play: la letra de los números grandes en el pptx de Drive (SIL Open Font License; multimedia/fuentes/OFL.txt) */
+@font-face { font-family: Play; font-weight: 400; src: url("../multimedia/fuentes/Play-Regular.ttf") format("truetype"); }
+@font-face { font-family: Play; font-weight: 700; src: url("../multimedia/fuentes/Play-Bold.ttf") format("truetype"); }
+
+html, body { margin: 0; height: 100%; background: #0c0d0f; overflow: hidden; }
+body { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; color: #000; cursor: default;
+       -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; user-select: none; }
+body.sin-cursor { cursor: none; }
+
+#escenario { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; margin: -360px 0 0 -640px;
+             transform-origin: 50% 50%; overflow: hidden; background: #e9e6e0; contain: layout paint; }
+#fondos, #diapositivas { position: absolute; inset: 0; }
+#caminos, #guia { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+/* cada capa en su propio plano: lo que se ordene adentro de una (un fondo que pasa adelante de otro) no tapa a las demás */
+#fondos { z-index: 0; } #caminos { z-index: 1; } #diapositivas { z-index: 2; } #guia { z-index: 3; }
+.fondo { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; display: none; will-change: transform, opacity; }
+.fondo.visible { display: block; }
+/* el video de un recorrido de la cámara: tapa los fondos mientras se ve, y queda detrás del contenido */
+video.recorrido { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: none; z-index: 5; }
+
+section.d { position: absolute; inset: 0; display: none; will-change: transform, opacity; }
+section.d.visible { display: block; }
+.notas { display: none; }
+
+.f { position: absolute; box-sizing: border-box; }
+svg.f { overflow: visible; }
+.f img, .f video { display: block; width: 100%; height: 100%; }
+.f[data-rol="imagen"], .f[data-rol="video"] { overflow: hidden; }
+.f video { object-fit: fill; cursor: pointer; }
+.tx { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; }
+.tx p { margin: 0; white-space: pre-wrap; tab-size: 96px; overflow-wrap: break-word; }
+.vin { display: inline-block; text-indent: 0; }
+
+/* el título mientras la partícula lo escribe: se descubre de izquierda a derecha hasta --p (de 0 a 1) */
+.f.escribiendo { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 100% - 26px), transparent calc(var(--p) * 100%));
+                 mask-image: linear-gradient(90deg, #000 calc(var(--p) * 100% - 26px), transparent calc(var(--p) * 100%)); }
+.f.oculta { opacity: 0; }
+/* un bloque que todavía no apareció (las apariciones por clic): ocupa su lugar, pero no se ve */
+.espera { visibility: hidden; }
+/* matemática dentro de un renglón: un dibujo de MathJax apoyado en la línea de base, del color del texto */
+.mate { line-height: 0; white-space: nowrap; }
+.mate svg { display: inline-block; overflow: visible; }
+
+#notas { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34%; overflow: auto; box-sizing: border-box; padding: 14px 22px;
+         background: rgba(20, 22, 26, .93); color: #e9e6e0; font: 15px/1.45 Arial, "Liberation Sans", sans-serif; white-space: pre-wrap; z-index: 10; }
+#ir { position: fixed; right: 18px; bottom: 16px; padding: 6px 12px; background: rgba(20, 22, 26, .85); color: #e9e6e0;
+      font: 18px Arial, "Liberation Sans", sans-serif; border-radius: 3px; z-index: 11; }

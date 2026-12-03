@@ -1,0 +1,27 @@
+{
+ "_": "Imágenes de la presentación de Drive que se rehicieron: huella (sha1) de la imagen tal como está en el pptx -> el archivo que va en su lugar, dentro de presentación/. Si una imagen del pptx tiene una de estas huellas, armar_html.py pone ese archivo como está ahora: así una vista del laboratorio vuelta a sacar o una figura rehecha llegan al HTML aunque en Drive siga la anterior. Antes de rehacer una imagen que ya se subió a Drive, agregar acá la huella de la que está subida.",
+ "huellas": {
+  "76b83e0cda985011b214d4bbb23098c276e96237": "recursos/laboratorio/lab_computadora.jpg",
+  "d544a2f9c627e097232f3840ba616adf10c0fd42": "recursos/laboratorio/lab_computadora_fondo.jpg",
+  "a7a411c26ca8cdc8dd7fd96d4ffa56b970b204c5": "recursos/laboratorio/lab_controladores.jpg",
+  "b15800ba15cf8ee3bf315787c9a613e1d84e39ca": "recursos/laboratorio/lab_controladores_fondo.jpg",
+  "58493e487051c7aa8ef3f1f0b4ed7f1304063922": "recursos/laboratorio/lab_kit_encendido.jpg",
+  "505bc2ac5c037632eb44888d3ce017f476c943be": "recursos/laboratorio/lab_kit_encendido_fondo.jpg",
+  "9969c84330b3fb9018b3946cffb4b44f6a3bb337": "recursos/laboratorio/lab_kit_lejos.jpg",
+  "f4cdcb8b14e0b5ac80b00b6251e071b4bbaa2f76": "recursos/laboratorio/lab_kit_lejos_fondo.jpg",
+  "ed7ec528650d6977efe275bc1f9c1d2e4de0cc4d": "recursos/laboratorio/lab_microscopio.jpg",
+  "d26f33e3ee50b9a94494e815cc661634bf779ee1": "recursos/laboratorio/lab_particulas.jpg",
+  "efcc275a72d0e2e93f0eccf888f842ff73f82c51": "recursos/laboratorio/lab_particulas_fondo.jpg",
+  "1d84af44754b7dff530b57173a67fc77c2bd9c1d": "recursos/laboratorio/lab_preparacion.jpg",
+  "cc706290f973e749a2e108e932e38cbba99e2cba": "recursos/laboratorio/lab_preparacion_fondo.jpg",
+  "2a6247ee3b9733ce75da879db2ffa975778d1b85": "recursos/laboratorio/lab_radiografia.jpg",
+  "d73bd6f31f3101ac49d8f4e66a08f0c8507d6322": "recursos/laboratorio/lab_radiografia_fondo.jpg",
+  "584037ffb16bed58abc234ea7fb39cf42184e426": "recursos/figuras/1 - movimiento browniano/con_y_sin_deriva.png",
+  "189a4b9d8d314e510d465f3140a5afd005af62b9": "recursos/figuras/1 - movimiento browniano/msd_con_y_sin_deriva.png",
+  "d6d0336c16e05a3151de6bd248dcee53758110a3": "recursos/figuras/1 - movimiento browniano/msd_promedio.png",
+  "d3720f9b1c81f9d9b11e1f691c7680387e1d9f98": "diapositivas sueltas/mapa_de_fuerza_patadas.png",
+  "58b27d98efac39dcf5d405ca69b27bc78bfe8201": "diapositivas sueltas/pozo_de_potencial_patadas.png",
+  "6d0d56768433e1652c2d359503b80266ef65e015": "recursos/figuras/1 - movimiento browniano/histograma_pasos.png",
+  "eee2970c944d4c6d25cd4a80824f4949c5d377b6": "diapositivas sueltas/rigidez_potencia_barrido_8.png"
+ }
+}
