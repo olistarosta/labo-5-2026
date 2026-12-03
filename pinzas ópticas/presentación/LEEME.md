@@ -91,10 +91,11 @@ Qué hace `corregir.py` (el detalle, diapositiva por diapositiva, está en el sc
   `armado/figuras_presentacion.py`. Salen a `correcciones/figuras/`. Las del barrido de potencias y de las patadas
   (diapositivas 18, 21, 23, 24 y 26) ya estaban a medida y en Arial: no se tocan.
 - **Texto:** erratas, puntuación y coherencia mecánica (grandes / medianas / chicas, bines, x e y). De contenido,
-  solo lo que el grupo decidió el 2/12: en la 13, los α y los D con los valores de las tablas del análisis
-  (`todas_chequeos_browniano.csv` y `todas_D_por_clase.csv`, muestra del 12/11; el error de α es el del ajuste
-  log-log pesado de `todas_msd_promedio.csv`); en la 24, las dos frases debajo de las dos figuras; en las
-  conclusiones, la fuerza máxima.
+  solo lo que el grupo decidió el 2 y el 3/12: en la 13, el radio aparente de cada tamaño y el ajuste lineal
+  directo (MSD = 4Dτ), con los D de `todas_D_por_clase.csv` (muestra del 12/11) y sin los α; en la 14, los dos
+  resultados en una frase y sin atribuir a la difracción la diferencia entre el radio aparente y el real; en la 23,
+  la probabilidad del paso escrita como exponencial; en la 24, las dos frases debajo de las dos figuras (primero
+  la de x e y); en las conclusiones, la fuerza máxima y que el centro se determina bien pero el radio cuesta más.
 - **Apariciones por clic:** cada diapositiva con varios bloques los muestra de a uno. Son animaciones de PowerPoint
   («aparecer con un clic»), así que andan en el pptx, y `armar_html.py` las lee para la página.
 

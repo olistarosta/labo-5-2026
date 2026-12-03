@@ -44,7 +44,7 @@ ECUACIONES = {
     "s12_media": r"\langle \vec{r}_i \rangle = \vec{v}_d\,\Delta t \neq \vec{0}",
     "s12_msd": r"\mathrm{MSD}(\tau) = \mathrm{Var}(\vec{S}_n) + |\langle \vec{S}_n \rangle|^2 = 4D\tau + |\vec{v}_d|^2\,\tau^2",
     "s12_vd": r"\vec{v}_d",
-    "s13_ajuste": r"\mathrm{MSD}(\tau) = A\,\tau^{\alpha}",
+    "s13_ajuste": r"\mathrm{MSD}(\tau) = 4D\,\tau",
     "s14_stokes": r"D = \frac{k_B T}{6\pi\,\eta\,(R_{\mathrm{ap}} - \delta)}",
     "s15_gauss": r"P(\Delta x;\,\Delta t) = \frac{1}{\sqrt{4\pi D\,\Delta t}}\,\exp\!\left(-\frac{(\Delta x)^2}{4D\,\Delta t}\right)",
     "s19_langevin": r"\gamma\,\dot{x} = -\kappa\,x + \xi(t)",
@@ -54,7 +54,8 @@ ECUACIONES = {
     "s22_hist_linea": r"n_k \approx N\,P(x_k \mid \theta)\,\Delta x",
     "s22_L_linea": r"\mathcal{L}(\theta) = \prod_i P(x_i \mid \theta)",
     "s22_arg_linea": r"\hat{\theta} = \operatorname{arg\,max}\ \ln \mathcal{L}(\theta)",
-    "s23_paso_linea": r"p(x_{n+1} \mid x_n) = \mathcal{N}\!\left(a\,x_n,\ (1 - a^2)\,k_B T/\kappa\right), \quad a = \exp(-\kappa\,\Delta t/\gamma)",
+    # la gaussiana escrita, proporcional y sin normalizar, como en la 19 (ahí se define a); con «a = …» al lado no entraba a 15 pt
+    "s23_paso_linea": r"p(x_{n+1} \mid x_n) \propto \exp\!\left[-\kappa\,(x_{n+1} - a\,x_n)^2 / 2 k_B T\,(1 - a^2)\right]",
     "s23_boltzmann_linea": r"P(x) \propto \exp\!\left(-\kappa x^2 / 2 k_B T\right) \;\;\rightarrow\;\; \kappa = k_B T / \mathrm{Var}(x)",
     "s24_U_linea": r"U(x) = -k_B T\,\ln P(x) \approx \kappa\,x^2/2",                 # (con ½ las cifras quedaban de 6 pt)
     "s24_k_linea": r"\kappa = b\,P",
@@ -231,47 +232,50 @@ escribir(parrafos(F(13, 227))[0], "Para cada $\\tau$, se calcula el MSD de cada 
 alinear(parrafos(F(13, 227))[0], "l")
 interlineado(F(13, 227), 100)                        # en cada diapositiva, todo el cuerpo con el mismo interlineado
 mover(F(13, 227), C2, 2.40, COL, 0.65)
-y = 3.78
+# los tamaños: los radios aparentes con que se separan las clases en el análisis (todas_D_por_clase.csv)
+y = 3.70
+escribir(parrafos(F(13, 221))[0], "Radio aparente de cada tamaño:")
+mover(F(13, 221), MX, y, COL, 0.35)
+radios = F(13, 224)                                  # (era la lista de los α: se sacaron)
+for p, (nombre, valor) in zip(parrafos(radios), (("Grandes", "de 1.6 a 2.1 µm"), ("Medianas", "de 1.2 a 1.6 µm"), ("Chicas", "menos de 1.2 µm"))):
+    escribir(p, "%s: %s" % (nombre, valor))
+mover(radios, MX + 0.30, y + 0.38, 5.0, 0.90)
+# el ajuste lineal directo. Los D son los de todas_D_por_clase.csv (muestra del 12/11: promedio entre partículas ±
+# dispersión / √n), que son los de las rectas de la figura de al lado
+y = 5.25
+borrar(F(13, 222))
 mover(F(13, 219), MX, y, 4.2, 0.35)
 ajuste = EC.poner(d, "s13_ajuste", MX + ancho_texto("Ajustamos cada set de datos con ", 16) + 0.05, base=base_texto(y, 16, 1.0), pt=18)
-mover(F(13, 221), MX, y + 0.42, 4.5, 0.35)
-# Los valores salen de las tablas del análisis (muestra del 12/11), que son las de la figura de al lado:
-#   alfa: «alfa del MSD promedio» de todas_chequeos_browniano.csv (retardos desde 0.3 s); su error, el del ajuste
-#         log-log pesado con las barras de todas_msd_promedio.csv;
-#   D:    todas_D_por_clase.csv (promedio entre partículas ± dispersión / √n).
-alfas = F(13, 224)
-for p, (nombre, valor) in zip(parrafos(alfas), (("Grandes", "0.97 ± 0.02"), ("Medianas", "0.97 ± 0.06"), ("Chicas", "1.02 ± 0.05"))):
-    escribir(p, "%s: $\\alpha$ = %s" % (nombre, valor))
-mover(alfas, MX + 0.30, y + 0.80, 5.0, 0.90)
-escribir(parrafos(F(13, 222))[0], "Luego se ajustaron linealmente para hallar $D$:")
-mover(F(13, 222), MX, y + 1.78, COL, 0.35)
 difus = F(13, 226)
 for p, (nombre, valor) in zip(parrafos(difus), (("Grandes", "(0.076 ± 0.002)"), ("Medianas", "(0.117 ± 0.012)"), ("Chicas", "(0.258 ± 0.021)"))):
     escribir(p, "%s: $D$ = %s µm²/s" % (nombre, valor))
-mover(difus, MX + 0.30, y + 2.18, 5.0, 0.90)
+mover(difus, MX + 0.30, y + 0.40, 5.0, 0.90)
 tarjeta_con_figura(13, 211, 225, "msd_promedio", C2, 3.35, 5.37, 3.06)
-animar(d, [[F(13, 215), F(13, 217), F(13, 218), F(13, 227), F(13, 211), F(13, 225)], [F(13, 219), ajuste, F(13, 221), alfas], [F(13, 222), difus]])
+animar(d, [[F(13, 215), F(13, 217), F(13, 218), F(13, 221), radios, F(13, 227), F(13, 211), F(13, 225)], [F(13, 219), ajuste, difus]])
 
 # ================================================================================================ 14 · Stokes–Einstein
 d = D[14]
 borrar(F(14, 239))
 stokes = EC.poner(d, "s14_stokes", MX, centro=2.12, pt=20)
-escribir(parrafos(F(14, 240))[0], "Por la difracción, en la imagen las partículas se ven más grandes de lo que son: al radio aparente $R_{\\mathrm{ap}}$ hay que restarle un borde $\\delta$.")
+# sin afirmar que la diferencia entre el radio que se ve y el real es por la difracción
+cuerpo14 = H.copy.deepcopy(parrafos(F(14, 240))[0].findall(q("a:r"))[0])
+escribir(parrafos(F(14, 240))[0], "El radio con que se ven las partículas en la imagen no es necesariamente el real: al radio aparente $R_{\\mathrm{ap}}$ le restamos un borde $\\delta$.")
 mover(F(14, 240), MX, 2.72, COL, 0.92)
 escribir(parrafos(F(14, 241))[0], "Así, $1/D$ es una recta en el radio aparente: la pendiente da $\\eta$ y el corte con el eje, $\\delta$.")
 mover(F(14, 241), MX, 3.80, COL, 0.62)
-interlineado(F(14, 240), 115)
-interlineado(F(14, 241), 115)
-interlineado(F(14, 236), 115)
-mover(F(14, 243), MX, 4.62, COL, 0.48)
-mover(F(14, 242), MX, 5.12, COL, 0.30)
-mover(F(14, 238), MX, 5.62, COL, 0.48)
-mover(F(14, 244), MX, 6.12, COL, 0.30)
+# los dos resultados, en una frase con la letra del cuerpo (eran dos cifras grandes con su epígrafe)
+borrar(F(14, 242), F(14, 238), F(14, 244))
+resultado = F(14, 243)
+escribir(parrafos(resultado)[0], "Obtuvimos $\\eta$ = 2.2 ± 0.1 mPa·s y $\\delta$ = 0.49 ± 0.05 µm\n(agua a 23 °C: 0.94 mPa·s).", plantilla=cuerpo14)
+alinear(parrafos(resultado)[0], "l")
+mover(resultado, MX, 4.58, COL, 0.62)
+for numero in (240, 241, 243, 236):
+    interlineado(F(14, numero), 115)
 tarjeta_con_figura(14, 235, 245, "viscosidad_stokes_einstein", C2, 1.75, 5.37, 3.48)
 cambiar(F(14, 236), "los grandes el promedio", "los grandes, el promedio")
 alinear(parrafos(F(14, 236))[0], "l")
 mover(F(14, 236), C2, 5.70, COL, 0.95)
-animar(d, [[F(14, 241), F(14, 235), F(14, 245), F(14, 236)], [F(14, 243), F(14, 242)], [F(14, 238), F(14, 244)]])
+animar(d, [[F(14, 241), F(14, 235), F(14, 245), F(14, 236)], [resultado]])
 
 # ================================================================================================ 15 · ¿es browniano? (2)
 d = D[15]
@@ -299,8 +303,16 @@ animar(d, [[F(15, 258), F(15, 260), F(15, 261), F(15, 253)], [F(15, 263), F(15, 
 d = D[18]
 cambiar(F(18, 318), "dieléctrica, genera", "dieléctrica y genera")
 t = F(18, 319)
-quitar_parrafos_vacios(t, antes_pt=14)
+# los tres párrafos (2, 3 y 3 renglones), con la misma separación entre uno y otro: el primero arranca arriba de la
+# tarjeta de las figuras (1.75 in) y el último termina abajo (6.40 in)
+PASO18 = 1.149 * 1.15 * 16 / 72                      # de un renglón al siguiente
+SEP18 = (6.35 - base_texto(1.75, 16, 1.15, linea=1) - 4 * PASO18) / 2      # de la última línea de un párrafo a la primera del otro
+quitar_parrafos_vacios(t, antes_pt=(SEP18 - PASO18) * 72)
 escribir(parrafos(t)[1], "Independientemente de eso, cerca del centro lo aproximamos como un potencial armónico\n$U(x) = \\kappa x^2/2$.")     # en renglón propio: así corta igual en el pptx y en la página
+for forma in (F(18, 318), t):
+    interlineado(forma, 115)
+y2 = base_texto(1.75, 16, 1.15, linea=1) + SEP18 - (base_texto(0, 16, 1.15))
+mover(t, C2, y2, COL, 6.45 - y2)
 animar(d, [[F(18, 322), (t, 0)], [(t, 1)]])
 
 # ================================================================================================ 19 · browniano en un potencial
@@ -328,8 +340,7 @@ ps = parrafos(t)
 plantilla = ps[2].findall(q("a:r"))[0]
 escribir(ps[0], "Cerca del centro la trampa es armónica: la caracteriza su rigidez $\\kappa$.", plantilla=plantilla)
 escribir(ps[1], "Se midió el movimiento de la partícula en la trampa.", plantilla=plantilla)
-quitar_parrafos_vacios(t, antes_pt=16)
-animar(d, [[F(21, n) for n in (358, 359, 360, 361, 362, 363, 364, 365)]])
+quitar_parrafos_vacios(t, antes_pt=16)                # (sin apariciones: se ve todo junto)
 
 # ================================================================================================ 22 · cómo se ajusta una distribución
 d = D[22]
@@ -383,17 +394,18 @@ d = D[24]
 borrar(F(24, 421), F(24, 422))
 ec_U = EC.poner(d, "s24_U_linea", MX, base=2.05, pt=16)
 ec_k = EC.poner(d, "s24_k_linea", C2, base=2.05, pt=16)
-# las dos frases, a todo el ancho y una debajo de la otra; aparecen después de las dos figuras
+# las dos frases, a todo el ancho y una debajo de la otra; aparecen después de las dos figuras: primero la de x e y,
+# después la de los ajustes
 alinear(parrafos(F(24, 424))[0], "l")
 for numero in (423, 424, 425):
     interlineado(F(24, numero), 100)
     anclar(F(24, numero), "ctr")
-mover(F(24, 424), MX, 5.95 - 0.20, 11.83, 0.40)
-Y24 = 6.45
+Y24 = 5.95
 largo = ancho_texto("Las rigideces en x e y son indistinguibles.", 16)
 mover(F(24, 423), MX, Y24 - 0.20, largo + 0.20, 0.40)
 con_flecha(24, 427, 425, Y24, x0=MX + largo + 0.30)
-animar(d, [[ec_k, F(24, 419), F(24, 426)], [F(24, 424)], [F(24, 423), F(24, 427), F(24, 425)]])
+mover(F(24, 424), MX, 6.45 - 0.20, 11.83, 0.40)
+animar(d, [[ec_k, F(24, 419), F(24, 426)], [F(24, 423), F(24, 427), F(24, 425)], [F(24, 424)]])
 
 # ================================================================================================ 25 · lejos del centro
 d = D[25]
@@ -450,6 +462,8 @@ fuerza = H.copy.deepcopy(ps[-1])                        # la fuerza máxima, al 
 ps[-1].addnext(fuerza)
 escribir(fuerza, "La fuerza máxima de la trampa es $F_{\\mathrm{max}}$ ≈ 1 pN.")
 cambiar(t, "Ni cerca ni lejos hay evidencia de anisotropía", "No hay evidencia de anisotropía")
+cambiar(t, "fue efectivo, con resolución subpíxel, pero ciertas mediciones requieren",
+        "fue efectivo: el centro se determina bien, con resolución subpíxel, pero el radio cuesta más. Ciertas mediciones requieren")
 ps = parrafos(t)
 for p in ps:
     alinear(p, "l")
