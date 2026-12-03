@@ -104,7 +104,7 @@ $\gamma = k_BT/D$ con las 22 partículas libres de tamaño nominal de los barrid
 
 ### I. Radio de la partícula atrapada
 
-`medir_radios.py` toma el punto oscuro del centro de la partícula atrapada como si fuera el borde y da 0.4 a 0.7 µm. Releyendo el perfil radial y buscando el anillo oscuro fuera de los primeros 8 px sale 1.8 a 2.0 µm, igual que las libres. Es un radio aparente: depende del foco.
+`medir_radios.py` toma el punto oscuro del centro de la partícula atrapada como si fuera el borde y da 0.4 a 0.7 µm. Releyendo el perfil radial y buscando el anillo oscuro fuera de los primeros 8 px sale 1.8 a 2.0 µm, igual que las libres. Lo hace `radio_aparente_atrapada()` en `codigo/pinzas_fuerza.py`: 1.96 µm en `BARRIDO 1` y 1.87 µm en `BARRIDO STEPSIZE 2` y `3` (la misma partícula). Es un radio aparente: depende del foco.
 
 ### J. El punto oscuro del láser
 

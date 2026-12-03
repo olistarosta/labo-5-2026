@@ -296,3 +296,41 @@ def guardar_fuerza(nombre):
     f.to_csv(os.path.join(c, 'fuerza_intervalos.csv'), index=False, float_format='%.5g')
     p.to_csv(os.path.join(c, 'patadas.csv'), index=False, float_format='%.5g')
     return s, f, p
+
+
+# ---------------------------------------------------------------- radio de la partícula atrapada
+def radio_aparente_atrapada(nombres, cuadros_min=100):
+    """Radio aparente [µm] de las partículas que estuvieron en la trampa en una grabación, o en varias
+    (una lista de nombres) si se sabe que es la misma partícula: se juntan los tramos de todas.
+
+    radios.csv no sirve para la atrapada: `medir_radios.py` toma como borde el punto oscuro que deja el
+    láser en el centro y da 0.4 a 0.7 µm. Acá se relee el perfil radial promedio (perfiles.csv) con la
+    misma definición de borde, pero buscando el anillo oscuro de 8 px para afuera (igual que
+    `potencia.radio_aparente`): el radio es donde el perfil, yendo hacia afuera desde el anillo, recupera
+    la mitad de su profundidad.
+
+    El seguimiento le da un número nuevo a la partícula cada vez que se corta (una patada que la saca,
+    otra que entra), así que se mide cada tramo de al menos `cuadros_min` cuadros en la trampa.
+    Devuelve (promedio pesado por cuadros, desvío entre tramos, cantidad de tramos).
+    Es un radio APARENTE: incluye el anillo de difracción (unos 0.4 µm) y depende del foco."""
+    radios, pesos = [], []
+    for nombre in ([nombres] if isinstance(nombres, str) else nombres):
+        c = os.path.join(DATOS, nombre)
+        a = pd.read_csv(os.path.join(c, 'atrapada.csv'))
+        perfiles = pd.read_csv(os.path.join(c, 'perfiles.csv'))
+        cuadros = a[a.en_trampa.astype(str) == 'True'].groupby('particula').size()
+        for pid, n in cuadros.items():
+            col = str(int(pid))
+            if n < cuadros_min or col not in perfiles.columns:
+                continue
+            s = np.convolve(perfiles[col].values, [0.25, 0.5, 0.25], mode='same')
+            i = 8 + int(np.argmin(s[8:32]))
+            fuera = np.flatnonzero(s[i:] >= s[i] / 2)
+            if s[i] >= 0 or not len(fuera) or fuera[0] == 0:
+                continue
+            j = i + fuera[0]
+            radios.append(perfiles.r_px.values[j - 1] + (s[i] / 2 - s[j - 1]) / (s[j] - s[j - 1]))
+            pesos.append(n)
+    radios, pesos = np.array(radios) * ESCALA_UM, np.array(pesos, float)
+    medio = float(np.average(radios, weights=pesos))
+    return medio, float(np.sqrt(np.average((radios - medio) ** 2, weights=pesos))), len(radios)
