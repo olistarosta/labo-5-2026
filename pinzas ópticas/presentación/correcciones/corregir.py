@@ -394,6 +394,7 @@ d = D[24]
 borrar(F(24, 421), F(24, 422))
 ec_U = EC.poner(d, "s24_U_linea", MX, base=2.05, pt=16)
 ec_k = EC.poner(d, "s24_k_linea", C2, base=2.05, pt=16)
+cambiar_imagen(F(24, 426), os.path.join(FIGURAS, "rigidez_potencia_sin_ajuste.png"))      # solo los datos, sin las rectas de ajuste
 # las dos frases, a todo el ancho y una debajo de la otra; aparecen después de las dos figuras: primero la de x e y,
 # después la de los ajustes
 alinear(parrafos(F(24, 424))[0], "l")
@@ -469,8 +470,13 @@ for p in ps:
     alinear(p, "l")
     p.find(q("a:pPr")).set("marL", "320040")           # la viñeta en el margen (0.75 in) y el texto a 0.35 in
     p.find(q("a:pPr")).set("indent", "-320040")
-cambiar(t, "no sigue bien la cola, mejor resolución temporal y control del motor daría más confianza.", "no sigue bien la cola; mejor resolución temporal y control del motor darían más confianza.")
 cambiar(t, "con el de la partícula falta estadística.", "con el de la partícula; falta estadística.")
+cambiar(t, "pasos gaussianos.", "pasos gaussianos. El coeficiente de difusión depende del radio.")
+# cerca y lejos del centro, en una sola conclusión (eran dos)
+escribir(ps[2], "Cerca del centro se combina movimiento browniano con un potencial armónico de la trampa, cuya rigidez aumenta con la potencia; "
+                "lejos del centro una gaussiana aproxima bien el pozo pero no sigue bien la cola. Mejor resolución temporal y control del motor darían más confianza.")
+ps[3].getparent().remove(ps[3])
+ps = parrafos(t)
 for p in ps:
     ultimo = p.findall(q("a:r"))[-1].find(q("a:t"))
     ultimo.text = ultimo.text.rstrip()

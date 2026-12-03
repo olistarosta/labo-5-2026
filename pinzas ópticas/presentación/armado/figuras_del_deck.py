@@ -140,28 +140,33 @@ def _recta_por_el_origen(x, y, ex, ey, vueltas=20):
     return b, 1 / np.sqrt(np.sum(w * x * x)), float(np.sum(w * (y - b * x) ** 2)), len(x) - 1
 
 
-def rigidez_potencia_barrido_8(ancho=7.3, alto=4.2):
+def rigidez_potencia_barrido_8(ancho=7.3, alto=4.2, colores=None, con_ajuste=True, nombre="rigidez_potencia_barrido_8"):
     """Rigidez contra la potencia real en el barrido 8 (potencia medida con el medidor, los cinco escalones buenos
-    en los dos ejes): x e y, cada uno con su ajuste lineal por el origen, del color de sus datos."""
+    en los dos ejes): x e y, cada uno con su ajuste lineal por el origen, del color de sus datos.
+    Con `con_ajuste=False` van solo los datos, sin las rectas (así la usa correcciones/figuras_a_medida.py)."""
     esc = pd.read_csv(os.path.join(POTENCIA, "ocho_escalones.csv"))
     fig, ax = E.figura(ancho, alto)
     pp = np.array([0, 5.4])
     pares, etiquetas = [], []
-    for k, (eje, color, marca) in enumerate((("x", E.AZUL, "o"), ("y", E.OCRE, "D"))):
+    for k, (eje, color, marca) in enumerate(zip("xy", colores or (E.AZUL, E.OCRE), "oD")):
         s = esc[(esc.grabacion == "BARRIDO POTENCIAS 8") & (esc.eje == eje) & esc.limpio]
-        b, eb, chi2, gl = _recta_por_el_origen(s.potencia_mW, s.kappa_pN_um, s.err_potencia_mW, s.err_kappa_final)
-        print("barrido 8, %s: pendiente %.3f ± %.3f pN/µm por mW, chi2 = %.1f / %d" % (eje, b, eb, chi2, gl))
-        curva, = ax.plot(pp, b * pp, **{**E.AJUSTE, "color": color})
+        if con_ajuste:
+            b, eb, chi2, gl = _recta_por_el_origen(s.potencia_mW, s.kappa_pN_um, s.err_potencia_mW, s.err_kappa_final)
+            print("barrido 8, %s: pendiente %.3f ± %.3f pN/µm por mW, chi2 = %.1f / %d" % (eje, b, eb, chi2, gl))
+            curva, = ax.plot(pp, b * pp, **{**E.AJUSTE, "color": color})
         puntos = ax.errorbar(s.potencia_mW + 0.03 * (2 * k - 1), s.kappa_pN_um, s.err_kappa_final, s.err_potencia_mW,
                              fmt=marca, color=color, **E.PUNTOS)
-        pares.append((curva, puntos))
+        pares.append((curva, puntos) if con_ajuste else puntos)
         etiquetas.append("Eje %s" % eje)
     ax.set_xlabel(r"Potencia real $P$ [mW]")
     ax.set_ylabel(r"Rigidez $\kappa$ [pN/µm]")
     ax.set_xlim(0, 5.4)
     ax.set_ylim(0, 1.8)
-    leyenda_con_curvas(ax, pares, etiquetas, loc="upper left")
-    E.guardar(fig, "rigidez_potencia_barrido_8")
+    if con_ajuste:
+        leyenda_con_curvas(ax, pares, etiquetas, loc="upper left")
+    else:
+        ax.legend(pares, etiquetas, loc="upper left")
+    E.guardar(fig, nombre)
 
 
 def posiciones_barrido_potencias(ancho=7.3, alto=4.2):

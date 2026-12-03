@@ -3,7 +3,8 @@ cuerpo (Arial), para que los números de los ejes se lean proyectados y todas la
 
 Son las mismas funciones de armado/figuras_presentacion.py: acá solo se les cambia el tamaño, la letra y la carpeta de
 salida (correcciones/figuras/). Las figuras del barrido de potencias y de las patadas no pasan por acá: ya están a
-medida y en Arial (salen de la versión de armado/figuras_presentacion.py de la rama de Oli).
+medida y en Arial (salen de armado/figuras_del_deck.py). La excepción es la rigidez contra la potencia de la
+diapositiva 24, que va sin las rectas de ajuste: rigidez_potencia_sin_ajuste, acá abajo.
 
 Uso (desde «pinzas ópticas/»):  python presentación/correcciones/figuras_a_medida.py [figura ...]
 """
@@ -25,6 +26,7 @@ MEDIDAS = {
     "pasos_en_x_y": (5.37, 2.15),
     "histograma_segun_bines": None,
     "verosimilitud_sin_bines": None,
+    "rigidez_potencia_sin_ajuste": None,
 }
 # rótulos de los ejes que a este tamaño no entran: se acortan
 CORTOS = {
@@ -42,6 +44,17 @@ def letra_del_cuerpo():
     })
 
 
+def rigidez_potencia_sin_ajuste():
+    """Diapositiva 24: la rigidez contra la potencia del barrido 8, solo los datos (sin las rectas por el origen), con
+    x en violeta e y en turquesa. Es la figura de armado/figuras_del_deck.py; va al lado de otra del deck, así que lleva
+    su tamaño (5.37 x 3.00 in), su letra y sus cuerpos (Arial, 12 pt en los ejes y 11 pt en las marcas)."""
+    import figuras_del_deck as FD
+    E.aplicar_deck()
+    E.plt.rcParams.update({"font.family": ["Arial", "Liberation Sans", "DejaVu Sans"], "mathtext.rm": "Arial", "mathtext.it": "Arial:italic"})
+    FD.rigidez_potencia_barrido_8(5.37, 3.00, colores=(E.VIOLETA, E.TURQUESA), con_ajuste=False, nombre="rigidez_potencia_sin_ajuste")
+    letra_del_cuerpo()
+
+
 if __name__ == "__main__":
     letra_del_cuerpo()
     E.SALIDA = os.path.join(AQUI, "figuras")
@@ -56,4 +69,4 @@ if __name__ == "__main__":
     for nombre in (sys.argv[1:] or list(MEDIDAS)):
         medida = MEDIDAS[nombre]
         E.figura = (lambda w, h, m=medida: figura(*m)) if medida else figura
-        getattr(F, nombre)()
+        (globals().get(nombre) or getattr(F, nombre))()
